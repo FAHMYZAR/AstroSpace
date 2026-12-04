@@ -1,0 +1,151 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+  <ui:Style src="AstroUI.uss" />
+  <ui:VisualElement name="root" class="root">
+    <ui:VisualElement name="viewport" class="viewport hidden">
+      <ui:VisualElement name="labels" class="labels" picking-mode="Ignore" />
+      <ui:VisualElement name="zoomControls" class="zoom-controls">
+        <ui:Button name="zoomIn" tooltip="Perbesar" class="icon-button" />
+        <ui:Button name="zoomOut" tooltip="Perkecil" class="icon-button" />
+        <ui:Button name="fullscreen" tooltip="Layar penuh" class="icon-button" />
+        <ui:Button name="reset" tooltip="Kembali ke tampilan awal" class="icon-button" />
+      </ui:VisualElement>
+      <ui:VisualElement name="infoCard" class="info-card panel off hidden">
+        <ui:VisualElement class="card-heading">
+          <ui:VisualElement name="selectedDot" class="object-dot" />
+          <ui:VisualElement class="heading-copy">
+            <ui:Label name="selectedName" class="object-name" />
+            <ui:Label name="selectedCategory" class="muted" />
+          </ui:VisualElement>
+          <ui:Button name="collapseInfo" tooltip="Ciutkan info" class="icon-button small" />
+          <ui:Button name="closeInfo" tooltip="Tutup info" class="icon-button small" />
+        </ui:VisualElement>
+        <ui:ScrollView name="inspectorBody" class="inspector-body" horizontal-scroller-visibility="Hidden">
+          <ui:Label name="description" class="description" />
+          <ui:VisualElement name="metrics" class="metrics" />
+          <ui:VisualElement class="card-actions">
+            <ui:Button name="approach" tooltip="Dekati" class="primary" />
+            <ui:Button name="return" text="Kembali" class="secondary" />
+          </ui:VisualElement>
+        </ui:ScrollView>
+      </ui:VisualElement>
+      <ui:VisualElement name="bottomSheet" class="bottom-sheet panel">
+        <ui:VisualElement class="grabber" />
+        <ui:VisualElement class="sheet-row">
+          <ui:VisualElement class="scale-tabs">
+            <ui:Button name="scale0" text="Tata Surya" class="scale-tab active" />
+            <ui:Button name="scale1" text="Bima Sakti" class="scale-tab" />
+            <ui:Button name="scale2" text="Galaksi Lain" class="scale-tab" />
+          </ui:VisualElement>
+          <ui:VisualElement class="sheet-quick">
+            <ui:Button name="play" tooltip="Jeda atau putar orbit" class="icon-button" />
+            <ui:Button name="toggleLabels" tooltip="Tampilkan atau sembunyikan label" class="icon-button" />
+            <ui:Button name="expandSheet" tooltip="Tampilkan atau sembunyikan kontrol lanjutan" class="icon-button" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="advanced" class="advanced">
+          <ui:VisualElement class="slider-row">
+            <ui:Label text="Jarak pandang" class="slider-label" />
+            <ui:Slider name="zoomSlider" low-value="0" high-value="100" value="30" />
+            <ui:Label name="zoomReadout" text="Tata Surya" class="slider-value" />
+          </ui:VisualElement>
+          <ui:VisualElement name="pitchRow" class="slider-row">
+            <ui:Label text="Sudut pandang" class="slider-label" />
+            <ui:Slider name="pitchSlider" low-value="-20" high-value="90" value="84" />
+            <ui:Label name="pitchReadout" text="+84°" class="slider-value" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="guide" class="guide panel hidden">
+        <ui:VisualElement class="guide-icon"><ui:VisualElement class="glyph arrow-up" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:VisualElement class="guide-text">
+          <ui:Label text="Galaksi tertempel di langit-langit" class="guide-title" />
+          <ui:Label text="Dongakkan kamera ke atas untuk melihatnya, atau tempel di bidang ini." class="guide-copy" />
+        </ui:VisualElement>
+        <ui:VisualElement class="guide-actions">
+          <ui:Button name="guideZenith" class="icon-button primary" tooltip="Arahkan ke atas" />
+          <ui:Button name="guidePin" class="icon-button" tooltip="Tempel di sini" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="catalog" class="catalog panel off hidden">
+        <ui:VisualElement class="drawer-heading">
+          <ui:VisualElement>
+            <ui:Label text="Katalog" class="section-title" />
+            <ui:Label text="Pilih objek untuk terbang mendekat" class="muted" />
+          </ui:VisualElement>
+          <ui:Button name="closeCatalog" tooltip="Tutup katalog" class="icon-button small" />
+        </ui:VisualElement>
+        <ui:VisualElement class="tabs">
+          <ui:Button name="tabSolar" text="Tata Surya" class="tab active" />
+          <ui:Button name="tabStar" text="Bintang" class="tab" />
+          <ui:Button name="tabGalaxy" text="Galaksi" class="tab" />
+        </ui:VisualElement>
+        <ui:ScrollView name="catalogList" class="catalog-list" horizontal-scroller-visibility="Hidden" />
+      </ui:VisualElement>
+      <ui:VisualElement name="topbar" class="topbar">
+        <ui:Button name="homeButton" class="brand-button" tooltip="Kembali ke beranda" />
+        <ui:VisualElement class="status-wrap">
+          <ui:VisualElement class="status-dot" />
+          <ui:Label name="modeStatus" text="Visualisasi 3D" class="mode-status" />
+          <ui:Label name="statusDetail" class="status-detail" />
+        </ui:VisualElement>
+        <ui:Button name="arButton" tooltip="Aktifkan kamera AR" class="tool-button" />
+        <ui:Button name="catalogButton" tooltip="Buka katalog objek" class="tool-button" />
+        <ui:Button name="menuButton" tooltip="Menu lainnya" class="icon-button" />
+      </ui:VisualElement>
+      <ui:VisualElement name="menu" class="menu panel hidden">
+        <ui:Button name="sound" class="menu-item" />
+        <ui:Button name="pin" class="menu-item" />
+        <ui:Button name="zenith" class="menu-item" />
+        <ui:Button name="explorerTheme" class="menu-item" />
+      </ui:VisualElement>
+      <ui:VisualElement name="toast" class="toast panel off" picking-mode="Ignore">
+        <ui:Label name="toastText" picking-mode="Ignore" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:ScrollView name="home" class="home" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+      <ui:VisualElement class="home-inner">
+        <ui:VisualElement class="home-header">
+          <ui:VisualElement class="brand-lockup">
+            <ui:VisualElement class="brand-mark"><ui:VisualElement class="glyph orbit" picking-mode="Ignore" /></ui:VisualElement>
+            <ui:Label text="Astro Space" class="brand" />
+          </ui:VisualElement>
+          <ui:Button name="homeTheme" class="icon-button" tooltip="Ganti tema" />
+        </ui:VisualElement>
+        <ui:VisualElement name="preview" class="preview"><ui:Label text="Bumi dan Bulan" class="preview-credit" /></ui:VisualElement>
+        <ui:VisualElement class="home-main">
+          <ui:Label text="Jelajahi alam semesta." class="home-title" />
+          <ui:Label text="Kenali tata surya, bintang, dan galaksi melalui pengalaman interaktif." class="home-copy" />
+          <ui:VisualElement class="mode-list">
+            <ui:Button name="enter3d" class="mode-button mode-primary">
+              <ui:VisualElement class="glyph globe" picking-mode="Ignore" />
+              <ui:VisualElement class="mode-copy" picking-mode="Ignore">
+                <ui:Label text="Visualisasi 3D" class="mode-title" picking-mode="Ignore" />
+                <ui:Label text="Eksplorasi tanpa kamera" class="mode-sub" picking-mode="Ignore" />
+              </ui:VisualElement>
+            </ui:Button>
+            <ui:Button name="homeAr" class="mode-button mode-secondary">
+              <ui:VisualElement class="glyph camera" picking-mode="Ignore" />
+              <ui:VisualElement class="mode-copy" picking-mode="Ignore">
+                <ui:Label text="Mode AR" class="mode-title" picking-mode="Ignore" />
+                <ui:Label text="Eksplorasi melalui kamera HP" class="mode-sub" picking-mode="Ignore" />
+              </ui:VisualElement>
+            </ui:Button>
+          </ui:VisualElement>
+          <ui:Label name="homeStatus" class="status hidden" />
+        </ui:VisualElement>
+        <ui:VisualElement class="home-footer">
+          <ui:Label text="Astro Space · v1.1.1" class="footer-version" />
+          <ui:Button name="creditsToggle" text="Kredit visual" class="credits-heading" />
+          <ui:VisualElement name="creditsBody" class="hidden">
+            <ui:Label text="Peta planet, Bulan, cincin Saturnus, dan latar langit diadaptasi dari Solar System Scope, © Solar System Scope, melalui CC BY 4.0. Peta Bumi memadukan data geografis dan citra NASA Blue Marble. Resolusi, warna, dan kanal tekstur disesuaikan untuk layar." class="credits-copy" />
+            <ui:Label text="Fotosfer, korona, sabuk asteroid, dan bentuk galaksi adalah ilustrasi. Ukuran serta jarak objek disederhanakan untuk eksplorasi." class="credits-copy" />
+            <ui:VisualElement class="credits-links">
+              <ui:Button name="scopeLink" text="Solar System Scope" class="credits-heading" />
+              <ui:Button name="licenseLink" text="CC BY 4.0" class="credits-heading" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:ScrollView>
+  </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,178 @@
+{
+  ".landing-inner": {
+    "x": 0,
+    "y": 0,
+    "width": 452,
+    "height": 769,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "hidden"
+  },
+  ".landing-header": {
+    "x": 16,
+    "y": 16,
+    "width": 420,
+    "height": 44,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "hidden"
+  },
+  ".brand-name": {
+    "x": 62,
+    "y": 25.25,
+    "width": 91.0625,
+    "height": 25.5,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "17px",
+    "lineHeight": "25.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "hidden"
+  },
+  ".js-theme-toggle": {
+    "x": 392,
+    "y": 16,
+    "width": 44,
+    "height": 44,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "hidden"
+  },
+  "#webgl-container": {
+    "x": 0,
+    "y": 0,
+    "width": 452,
+    "height": 769,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "visible"
+  },
+  ".landing-main h1": {
+    "x": 16,
+    "y": 84,
+    "width": 420,
+    "height": 37.96875,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "31.64px",
+    "lineHeight": "37.968px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "hidden"
+  },
+  ".lede": {
+    "x": 16,
+    "y": 137.96875,
+    "width": 420,
+    "height": 45,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(102, 102, 102)",
+    "visibility": "hidden"
+  },
+  "#btn-mode-sim": {
+    "x": 16,
+    "y": 198.96875,
+    "width": 420,
+    "height": 68.6875,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(255, 255, 255)",
+    "visibility": "hidden"
+  },
+  "#btn-mode-ar": {
+    "x": 16,
+    "y": 279.65625,
+    "width": 420,
+    "height": 68.6875,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "hidden"
+  },
+  ".landing-footer": {
+    "x": 16,
+    "y": 687.25,
+    "width": 420,
+    "height": 57.75,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "hidden"
+  },
+  ".visual-credits summary": {
+    "x": 51.34375,
+    "y": 727,
+    "width": 349.3125,
+    "height": 18,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "12px",
+    "lineHeight": "18px",
+    "color": "rgb(102, 102, 102)",
+    "visibility": "hidden"
+  },
+  "#app-header": {
+    "x": 0,
+    "y": 0,
+    "width": 452,
+    "height": 65,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "visible"
+  },
+  "#floating-controls": {
+    "x": 396,
+    "y": 284.5,
+    "width": 44,
+    "height": 200,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "visible"
+  },
+  "#control-dock": {
+    "x": 12,
+    "y": 623,
+    "width": 428,
+    "height": 134,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "visible"
+  },
+  "#catalog-drawer": {
+    "x": 504,
+    "y": 64,
+    "width": 320,
+    "height": 557,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "hidden"
+  },
+  "#info-card": {
+    "x": 12,
+    "y": 491.203125,
+    "width": 340,
+    "height": 144.796875,
+    "font": "Inter, system-ui, -apple-system, sans-serif",
+    "size": "15px",
+    "lineHeight": "22.5px",
+    "color": "rgb(25, 28, 25)",
+    "visibility": "hidden"
+  }
+}

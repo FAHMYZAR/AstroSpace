@@ -1,0 +1,119 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+namespace AstroSpace
+{
+    // Rotation-only passthrough, not positional tracking or a plane anchor.
+    public sealed class OrientationCamera : MonoBehaviour
+    {
+        public bool Active { get; private set; }
+        public bool Tracking => Active && SystemInfo.supportsGyroscope;
+        WebCamTexture feed;
+        Transform surface;
+        Material material;
+        Coroutine request;
+        Camera view;
+        bool wanted;
+        Action<bool> result;
+
+        public void Begin(Camera camera, Action<bool> callback)
+        {
+            End();
+            view = camera;
+            result = callback;
+            wanted = true;
+            request = StartCoroutine(StartFeed());
+        }
+
+        IEnumerator StartFeed()
+        {
+            yield return null;
+            if (!Application.HasUserAuthorization(UserAuthorization.WebCam))
+                yield return Application.RequestUserAuthorization(UserAuthorization.WebCam);
+            if (!wanted || !Application.HasUserAuthorization(UserAuthorization.WebCam)) { Fail(); yield break; }
+            var devices = WebCamTexture.devices;
+            if (devices.Length == 0) { Fail(); yield break; }
+            var device = devices[0];
+            foreach (var d in devices) if (!d.isFrontFacing) { device = d; break; }
+            feed = new WebCamTexture(device.name, 1280, 720, 30);
+            feed.Play();
+            float deadline = Time.realtimeSinceStartup + 8f;
+            while (feed.width <= 16 && Time.realtimeSinceStartup < deadline) yield return null;
+            if (feed.width <= 16) { Fail(); yield break; }
+            if (!surface)
+            {
+                var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                Destroy(quad.GetComponent<Collider>());
+                surface = quad.transform;
+                surface.SetParent(view.transform, false);
+                quad.name = "Camera passthrough";
+                material = new Material(Shader.Find("AstroSpace/CameraFeed"));
+                quad.GetComponent<Renderer>().sharedMaterial = material;
+            }
+            material.mainTexture = feed;
+            surface.gameObject.SetActive(true);
+            Active = true;
+            if (Tracking) Input.gyro.enabled = true;
+            request = null;
+            result?.Invoke(true);
+        }
+
+        void Fail() { request = null; End(); result?.Invoke(false); }
+
+        public void End()
+        {
+            wanted = false;
+            if (request != null) { StopCoroutine(request); request = null; }
+            Release();
+        }
+
+        void Release()
+        {
+            if (Tracking) Input.gyro.enabled = false;
+            Active = false;
+            if (surface) surface.gameObject.SetActive(false);
+            if (feed) { feed.Stop(); Destroy(feed); feed = null; }
+        }
+
+        void OnApplicationPause(bool pause)
+        {
+            if (!gameObject.scene.IsValid()) return;
+            if (!wanted) return;
+            if (pause) { if (request != null) StopCoroutine(request); request = null; Release(); }
+            else if (request == null && !Active) request = StartCoroutine(StartFeed());
+        }
+
+        void OnDisable()
+        {
+            if (request != null) { StopCoroutine(request); request = null; }
+            Release();
+        }
+
+        public Quaternion Attitude()
+        {
+            var a = Input.gyro.attitude;
+            float roll = Screen.orientation == ScreenOrientation.LandscapeLeft ? 90 :
+                         Screen.orientation == ScreenOrientation.LandscapeRight ? -90 :
+                         Screen.orientation == ScreenOrientation.PortraitUpsideDown ? 180 : 0;
+            return Quaternion.Euler(90, 0, 0) * new Quaternion(a.x, a.y, -a.z, -a.w) * Quaternion.Euler(0, 0, roll);
+        }
+
+        void LateUpdate()
+        {
+            if (!Active || !feed || !surface) return;
+            const float depth = 700f;
+            float half = depth * Mathf.Tan(view.fieldOfView * Mathf.Deg2Rad * .5f);
+            bool sideways = feed.videoRotationAngle % 180 != 0;
+            float aspect = (float)feed.width / feed.height;
+            float oriented = sideways ? 1f / aspect : aspect;
+            float height = Mathf.Max(2 * half, 2 * half * view.aspect / oriented) * 1.02f;
+            float width = height * oriented;
+            surface.localPosition = Vector3.forward * depth;
+            surface.localRotation = Quaternion.Euler(0, 0, -feed.videoRotationAngle);
+            surface.localScale = new Vector3(sideways ? height : width, (sideways ? width : height) * (feed.videoVerticallyMirrored ? -1 : 1), 1);
+        }
+
+        void OnDestroy() { End(); if (material) Destroy(material); }
+    }
+}

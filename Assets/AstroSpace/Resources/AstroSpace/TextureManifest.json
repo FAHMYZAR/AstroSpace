@@ -1,0 +1,244 @@
+{
+  "textures": [
+    {
+      "key": "earth",
+      "source": "earth.webp",
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGB",
+      "sourceSha256": "b44891f837d9e90d350e88c28f92c6c9e6cdab71e19abb366bcc83616f1dc9d5"
+    },
+    {
+      "key": "earth_layers",
+      "source": "earth_layers.webp",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "481bb9d583b67b57371c999113fb094db65fe45100653063672388e0a997fefd"
+    },
+    {
+      "key": "gal_andromeda",
+      "source": "gal_andromeda.webp",
+      "width": 256,
+      "height": 256,
+      "mode": "RGB",
+      "sourceSha256": "f5b4a1ff1e85a000a6ce050f8c6cccb99b1f069a2adbe1098dace71447cfd05a"
+    },
+    {
+      "key": "gal_lmc",
+      "source": "gal_lmc.webp",
+      "width": 256,
+      "height": 256,
+      "mode": "RGB",
+      "sourceSha256": "96914318923517a38be7b5411e6b0192590b104c12e8d858699a39a6c696c8cd"
+    },
+    {
+      "key": "gal_m87",
+      "source": "gal_m87.webp",
+      "width": 256,
+      "height": 256,
+      "mode": "RGB",
+      "sourceSha256": "e82788d5b0f1aaf6fb8c180367ef9f60be727c3bc92e15300fe423c65d0a6801"
+    },
+    {
+      "key": "gal_milkyway",
+      "source": "gal_milkyway.webp",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "a47832cefd4651c9a729282ae7f151cd23f89f78a93e7138ecb2e3f23e0ba0b4"
+    },
+    {
+      "key": "gal_pinwheel",
+      "source": "gal_pinwheel.webp",
+      "width": 256,
+      "height": 256,
+      "mode": "RGB",
+      "sourceSha256": "9d28adca88cc5ed2aeac31f6b905c2f705dccf7b8cad21e40aa7e5c1b229cdf5"
+    },
+    {
+      "key": "gal_sombrero",
+      "source": "gal_sombrero.webp",
+      "width": 256,
+      "height": 256,
+      "mode": "RGB",
+      "sourceSha256": "6dce323af8e299c1463541d872bb27c8bc35426391205d079f24335a445226c1"
+    },
+    {
+      "key": "gal_triangulum",
+      "source": "gal_triangulum.webp",
+      "width": 256,
+      "height": 256,
+      "mode": "RGB",
+      "sourceSha256": "63723006d13357f0405f5fa344eb72fc443c00c495223fd0c70f6707f9f5bdd2"
+    },
+    {
+      "key": "gal_whirlpool",
+      "source": "gal_whirlpool.webp",
+      "width": 256,
+      "height": 256,
+      "mode": "RGB",
+      "sourceSha256": "7a3d33005ff7b893032eddc0d17806d4c50f19a3af70fbd0e33f1eba634de3ff"
+    },
+    {
+      "key": "jupiter",
+      "source": "jupiter.webp",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "9aed5d863ebe9e12f896cd6784c0cfb61650a767635fda787ba8e71b726a1329"
+    },
+    {
+      "key": "jupiter_small",
+      "source": "jupiter_small.webp",
+      "width": 256,
+      "height": 128,
+      "mode": "RGB",
+      "sourceSha256": "67f4a4a163ae6e2d91b15a3305892e92c1bfb0ec8c367a8d20f41feab7870080"
+    },
+    {
+      "key": "mars",
+      "source": "mars.webp",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "a99cb0749df94313389db7dfdbfc7221d4cddefa9cf8d9c2faaa117b150e613b"
+    },
+    {
+      "key": "mars_small",
+      "source": "mars_small.webp",
+      "width": 256,
+      "height": 128,
+      "mode": "RGB",
+      "sourceSha256": "ba06925f98c83ac72a21f96f544d981cb273f9af7650449258507937ddaa533d"
+    },
+    {
+      "key": "mercury",
+      "source": "mercury.webp",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "c0990865b5f550dd9f1a5f4281ca8eb3997fc4127cf69850fd9db93e75bdd92d"
+    },
+    {
+      "key": "mercury_small",
+      "source": "mercury_small.webp",
+      "width": 256,
+      "height": 128,
+      "mode": "RGB",
+      "sourceSha256": "f3ca87fef17f532ec99b6de61a2ca3e5c264c96a55fa422edfaec358aa968d13"
+    },
+    {
+      "key": "moon",
+      "source": "moon.webp",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "fe6ade8757424f69406596ae90b80313de2f227b219a1c75efdca69d9a1c9744"
+    },
+    {
+      "key": "moon_small",
+      "source": "moon_small.webp",
+      "width": 256,
+      "height": 128,
+      "mode": "RGB",
+      "sourceSha256": "8d088375f4ee798a7214d1f857827eb2f684e432392638160101ec6889ed4969"
+    },
+    {
+      "key": "neptune",
+      "source": "neptune.webp",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "6b3aa5f1c3c12a646bca44e660776d12043a95937ee31b9e65b205a037ca2c63"
+    },
+    {
+      "key": "neptune_small",
+      "source": "neptune_small.webp",
+      "width": 256,
+      "height": 128,
+      "mode": "RGB",
+      "sourceSha256": "05028d2b60690c1b68dded3be7f1ad69204ca2dd555d8b5d4b20540169bf2a8d"
+    },
+    {
+      "key": "ring",
+      "source": "ring.png",
+      "width": 1024,
+      "height": 4,
+      "mode": "RGBA",
+      "sourceSha256": "53e82bd823af248976eed3adbeb2df46e29e394acefe42958b53238b1720dd24"
+    },
+    {
+      "key": "saturn",
+      "source": "saturn.webp",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "ad5427f48f19ff80025a746502527f5b4cd0b2483da73e7af4b1469fe3764c49"
+    },
+    {
+      "key": "saturn_small",
+      "source": "saturn_small.webp",
+      "width": 256,
+      "height": 128,
+      "mode": "RGB",
+      "sourceSha256": "beda6826aa635693ac45b638857a0a5ca9f87ef0c6a05bb0d66731cf53fa320b"
+    },
+    {
+      "key": "sky",
+      "source": "sky.webp",
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGB",
+      "sourceSha256": "91f2359ce050e15ffd6a1cd659283707f3328d82baf0a711f48be562649befcb"
+    },
+    {
+      "key": "sun",
+      "source": "sun.webp",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "ab7ad79d230c943aa70945eb3671921fabadfaaf700bcc6a72011cdff73d45f9"
+    },
+    {
+      "key": "sun_small",
+      "source": "sun_small.webp",
+      "width": 256,
+      "height": 128,
+      "mode": "RGB",
+      "sourceSha256": "ed05a3b9f67026a65bfddeaa92252b230e99a5ae4feae217602011bbfa96a1fc"
+    },
+    {
+      "key": "uranus",
+      "source": "uranus.webp",
+      "width": 512,
+      "height": 256,
+      "mode": "RGB",
+      "sourceSha256": "5f8356c11f1c4c2941ba185c3e2bf5e0b687ddaaecfbd3d5eee3360df4242de5"
+    },
+    {
+      "key": "uranus_small",
+      "source": "uranus_small.webp",
+      "width": 256,
+      "height": 128,
+      "mode": "RGB",
+      "sourceSha256": "9d5367ba2a941ec7f448aa72bb8f0d91b90d1a88e5f06b7aec59e3810747a8f3"
+    },
+    {
+      "key": "venus",
+      "source": "venus.webp",
+      "width": 1024,
+      "height": 512,
+      "mode": "RGB",
+      "sourceSha256": "97722573828df8d81aac8206d78cad92307ab10d48ca3f459ccde950e630ec1a"
+    },
+    {
+      "key": "venus_small",
+      "source": "venus_small.webp",
+      "width": 256,
+      "height": 128,
+      "mode": "RGB",
+      "sourceSha256": "8159c5cca89716f6893baa0c676d39ad88ce030adff1162e2eff645dc6115f02"
+    }
+  ]
+}

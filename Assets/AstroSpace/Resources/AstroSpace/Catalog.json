@@ -1,0 +1,625 @@
+{
+  "records": [
+    {
+      "id": "sun",
+      "name": "Matahari",
+      "category": "Bintang Katai Kuning (G2V)",
+      "color": "#fbbf24",
+      "hex": 16498468,
+      "radius": 4.0,
+      "orbitRadius": 0,
+      "orbitSpeed": 0,
+      "desc": "Bintang pusat Tata Surya berusia ~4,6 miliar tahun yang menyimpan 99,86% total massa Tata Surya dan menopang orbit seluruh planet.",
+      "metrics": [
+        "Diameter: 1.392.700 km",
+        "Suhu Permukaan: ~5.500 °C",
+        "Ukuran vs Bumi: ~109× Bumi",
+        "Tipe Spektrum: G2V"
+      ],
+      "approachDist": 14,
+      "axialTilt": 0,
+      "flattening": 1,
+      "spin": 0.045,
+      "group": "solar"
+    },
+    {
+      "id": "mercury",
+      "name": "Merkurius",
+      "category": "Planet Kebumian",
+      "color": "#a8a29e",
+      "hex": 11051678,
+      "radius": 0.65,
+      "orbitRadius": 8.0,
+      "orbitSpeed": 1.55,
+      "desc": "Planet terkecil dan terdekat dari Matahari tanpa satelit alami. Satu kali revolusi penuhnya hanya berlangsung 88 hari Bumi.",
+      "metrics": [
+        "Jarak Matahari: 57,9 juta km",
+        "Diameter: 4.879 km",
+        "Periode Orbit: 88,0 hari",
+        "Gravitasi: 3,7 m/s²"
+      ],
+      "approachDist": 4.5,
+      "axialTilt": 0.03,
+      "flattening": 1,
+      "spin": 0.04,
+      "group": "solar"
+    },
+    {
+      "id": "venus",
+      "name": "Venus",
+      "category": "Planet Kebumian",
+      "color": "#eab308",
+      "hex": 15381256,
+      "radius": 1.05,
+      "orbitRadius": 11.2,
+      "orbitSpeed": 1.15,
+      "desc": "Planet terpanas di Tata Surya akibat atmosfer tebal CO₂ (~96%) yang memerangkap panas hingga rata-rata ~462 °C. Berotasi berlawanan arah.",
+      "metrics": [
+        "Jarak Matahari: 108,2 juta km",
+        "Diameter: 12.104 km",
+        "Periode Orbit: 224,7 hari",
+        "Suhu Rata-rata: ~462 °C"
+      ],
+      "approachDist": 5.0,
+      "axialTilt": 177.4,
+      "flattening": 1,
+      "spin": 0.022,
+      "group": "solar"
+    },
+    {
+      "id": "earth",
+      "name": "Bumi",
+      "category": "Planet Kebumian",
+      "color": "#38bdf8",
+      "hex": 3718648,
+      "radius": 1.15,
+      "orbitRadius": 15.0,
+      "orbitSpeed": 0.92,
+      "hasMoon": true,
+      "desc": "Rumah kita, berjarak 1 AU dari Matahari dengan lautan cair dan atmosfer nitrogen-oksigen. Ditemani Bulan yang mengorbit setiap 27,3 hari.",
+      "metrics": [
+        "Jarak Matahari: 149,6 juta km",
+        "Diameter: 12.756 km",
+        "Periode Orbit: 365,2 hari",
+        "Satelit Alami: 1 (Bulan)"
+      ],
+      "approachDist": 5.2,
+      "axialTilt": 23.44,
+      "flattening": 1,
+      "spin": 0.12,
+      "group": "solar"
+    },
+    {
+      "id": "moon",
+      "name": "Bulan",
+      "category": "Satelit alami Bumi",
+      "color": "#aaa9a6",
+      "radius": 0.31,
+      "approachDist": 2,
+      "desc": "Dataran basal gelap dan dataran tinggi yang dipenuhi kawah membentuk pola khas Bulan. Rotasi sinkron membuat belahan yang sama selalu menghadap Bumi.",
+      "metrics": [
+        "Diameter: ~3.475 km",
+        "Jarak rata-rata ke Bumi: 384.400 km",
+        "Periode orbit: 27,3 hari",
+        "Jenis: Satelit berbatu"
+      ],
+      "orbitRadius": 4.2,
+      "orbitSpeed": 0.39,
+      "tilt": [
+        0,
+        0,
+        0.09
+      ],
+      "spin": 0,
+      "flattening": 1,
+      "group": "solar"
+    },
+    {
+      "id": "mars",
+      "name": "Mars",
+      "category": "Planet Kebumian",
+      "color": "#ef4444",
+      "hex": 15680580,
+      "radius": 0.85,
+      "orbitRadius": 19.2,
+      "orbitSpeed": 0.72,
+      "desc": "Planet Merah kaya oksida besi di permukaannya dengan gravitasi 3,7 m/s² dan periode orbit hampir dua tahun Bumi.",
+      "metrics": [
+        "Jarak Matahari: 228,0 juta km",
+        "Diameter: 6.792 km",
+        "Periode Orbit: 687,0 hari",
+        "Gravitasi: 3,7 m/s²"
+      ],
+      "approachDist": 4.8,
+      "axialTilt": 25.2,
+      "flattening": 1,
+      "spin": 0.117,
+      "group": "solar"
+    },
+    {
+      "id": "jupiter",
+      "name": "Jupiter",
+      "category": "Raksasa Gas",
+      "color": "#f59e0b",
+      "hex": 16096779,
+      "radius": 2.5,
+      "orbitRadius": 26.8,
+      "orbitSpeed": 0.42,
+      "desc": "Planet terbesar di Tata Surya dengan diameter lebih dari 11 kali Bumi dan pita badai gas raksasa yang berotasi cepat setiap 9,9 jam.",
+      "metrics": [
+        "Jarak Matahari: 778,5 juta km",
+        "Diameter: 142.984 km",
+        "Periode Orbit: 4.331 hari",
+        "Gravitasi: 23,1 m/s²"
+      ],
+      "approachDist": 8.8,
+      "axialTilt": 3.13,
+      "flattening": 0.935,
+      "spin": 0.29,
+      "group": "solar"
+    },
+    {
+      "id": "saturn",
+      "name": "Saturnus",
+      "category": "Raksasa Gas Bercincin",
+      "color": "#fcd34d",
+      "hex": 16569165,
+      "radius": 2.1,
+      "orbitRadius": 34.8,
+      "orbitSpeed": 0.3,
+      "hasRings": true,
+      "desc": "Terkenal dengan sistem cincin es dan batuan yang megah. Memiliki massa jenis rata-rata 687 kg/m³, lebih rendah daripada air.",
+      "metrics": [
+        "Jarak Matahari: 1.432 juta km",
+        "Diameter: 120.536 km",
+        "Periode Orbit: 10.747 hari",
+        "Massa Jenis: 687 kg/m³"
+      ],
+      "approachDist": 9.5,
+      "axialTilt": 26.73,
+      "flattening": 0.902,
+      "spin": 0.27,
+      "group": "solar"
+    },
+    {
+      "id": "uranus",
+      "name": "Uranus",
+      "category": "Raksasa Es",
+      "color": "#22d3ee",
+      "hex": 2282478,
+      "radius": 1.5,
+      "orbitRadius": 42.0,
+      "orbitSpeed": 0.21,
+      "hasThinRing": true,
+      "desc": "Raksasa es berwarna biru-sian yang berotasi miring ekstrem dan membutuhkan sekitar 84 tahun Bumi untuk sekali mengitari Matahari.",
+      "metrics": [
+        "Jarak Matahari: 2.867 juta km",
+        "Diameter: 51.118 km",
+        "Periode Orbit: 30.589 hari",
+        "Gravitasi: 8,7 m/s²"
+      ],
+      "approachDist": 6.8,
+      "axialTilt": 97.8,
+      "flattening": 0.977,
+      "spin": 0.17,
+      "group": "solar"
+    },
+    {
+      "id": "neptune",
+      "name": "Neptunus",
+      "category": "Raksasa Es",
+      "color": "#3b82f6",
+      "hex": 3900150,
+      "radius": 1.45,
+      "orbitRadius": 48.5,
+      "orbitSpeed": 0.16,
+      "desc": "Planet terjauh di Tata Surya yang berjarak lebih dari 30 AU dari Matahari, menyelesaikan satu orbit penuh dalam ~165 tahun Bumi.",
+      "metrics": [
+        "Jarak Matahari: 4.515 juta km",
+        "Diameter: 49.528 km",
+        "Periode Orbit: 59.800 hari",
+        "Gravitasi: 11,0 m/s²"
+      ],
+      "approachDist": 6.8,
+      "axialTilt": 28.3,
+      "flattening": 0.983,
+      "spin": 0.18,
+      "group": "solar"
+    },
+    {
+      "id": "proxima",
+      "name": "Proxima Centauri",
+      "category": "Bintang Katai Merah (M5 V)",
+      "color": "#fb7185",
+      "hex": 16478597,
+      "pos": [
+        56,
+        16,
+        30
+      ],
+      "size": 1.6,
+      "desc": "Tetangga bintang terdekat dari Matahari di rasi Centaurus. Merupakan bintang katai merah kecil yang jauh lebih redup dari Matahari.",
+      "metrics": [
+        "Jarak: 4,25 thn cahaya",
+        "Tipe Spektrum: M5 V",
+        "Warna: Merah",
+        "Lokasi: Bima Sakti"
+      ],
+      "approachDist": 14,
+      "group": "star"
+    },
+    {
+      "id": "sirius",
+      "name": "Sirius",
+      "category": "Bintang Deret Utama (A1 V)",
+      "color": "#bae6fd",
+      "hex": 12248829,
+      "pos": [
+        -52,
+        22,
+        42
+      ],
+      "size": 2.3,
+      "desc": "Bintang paling terang di langit malam Bumi, terletak di rasi Canis Major. Sistem biner dengan cahaya ~23–26 kali lebih terang dari Matahari.",
+      "metrics": [
+        "Jarak: 8,6 thn cahaya",
+        "Tipe Spektrum: A1 V",
+        "Luminositas: ~23–26× Matahari",
+        "Rasi: Canis Major"
+      ],
+      "approachDist": 15,
+      "group": "star"
+    },
+    {
+      "id": "vega",
+      "name": "Vega",
+      "category": "Bintang Putih-Biru (A0)",
+      "color": "#e0f2fe",
+      "hex": 14742270,
+      "pos": [
+        40,
+        34,
+        -58
+      ],
+      "size": 2.1,
+      "desc": "Bintang paling terang di rasi Lyra dan salah satu bintang paling terang di langit utara, memancarkan sekitar 60 kali luminositas Matahari.",
+      "metrics": [
+        "Jarak: 25 thn cahaya",
+        "Tipe Spektrum: A0",
+        "Luminositas: ~60× Matahari",
+        "Rasi: Lyra"
+      ],
+      "approachDist": 15,
+      "group": "star"
+    },
+    {
+      "id": "polaris",
+      "name": "Polaris (Bintang Utara)",
+      "category": "Superraksasa Kuning",
+      "color": "#fef08a",
+      "hex": 16707722,
+      "pos": [
+        8,
+        56,
+        -28
+      ],
+      "size": 2.4,
+      "desc": "Terletak sangat dekat dengan kutub langit utara sehingga menjadi penunjuk arah utara bagi para navigator dan astronot.",
+      "metrics": [
+        "Jarak: 433 thn cahaya",
+        "Tipe: Superraksasa Kuning",
+        "Peran: Bintang Kutub Utara",
+        "Rasi: Ursa Minor"
+      ],
+      "approachDist": 16,
+      "group": "star"
+    },
+    {
+      "id": "betelgeuse",
+      "name": "Betelgeuse",
+      "category": "Superraksasa Merah (M2)",
+      "color": "#f97316",
+      "hex": 16347926,
+      "pos": [
+        -74,
+        18,
+        -46
+      ],
+      "size": 3.2,
+      "desc": "Bintang superraksasa merah kolosal di bahu rasi Orion dengan suhu permukaan ~3.000–3.500 K dan ukuran ratusan kali lebih besar dari Matahari.",
+      "metrics": [
+        "Jarak: ~643–700 thn cahaya",
+        "Tipe Spektrum: M2 (Superraksasa)",
+        "Suhu Permukaan: ~3.000–3.500 K",
+        "Rasi: Orion"
+      ],
+      "approachDist": 18,
+      "group": "star"
+    },
+    {
+      "id": "rigel",
+      "name": "Rigel",
+      "category": "Superraksasa Biru (B8 Ia)",
+      "color": "#60a5fa",
+      "hex": 6333946,
+      "pos": [
+        -64,
+        10,
+        56
+      ],
+      "size": 2.8,
+      "desc": "Bintang paling terang di rasi Orion. Superraksasa biru-putih yang sangat panas (~12.100 K) dan puluhan ribu kali lebih terang daripada Matahari.",
+      "metrics": [
+        "Jarak: ~860 thn cahaya",
+        "Tipe Spektrum: B8 Ia",
+        "Suhu Permukaan: ~12.100 K",
+        "Rasi: Orion"
+      ],
+      "approachDist": 18,
+      "group": "star"
+    },
+    {
+      "id": "milkyway",
+      "name": "Galaksi Bima Sakti",
+      "category": "Galaksi Spiral Berbatang (Rumah Kita)",
+      "color": "#38bdf8",
+      "hex": 3718648,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "tilt": [
+        0.05,
+        0,
+        0.04
+      ],
+      "type": "milkyway",
+      "desc": "Galaksi spiral tempat Tata Surya kita mengorbit pada jarak ~25.000 tahun cahaya dari pusatnya (Sagittarius A*). Berisi ratusan miliar bintang.",
+      "metrics": [
+        "Diameter: ~100.000 thn cahaya",
+        "Posisi Tata Surya: ~25.000 thn cahaya",
+        "Pusat Galaksi: Sagittarius A*",
+        "Tipe: Spiral Berbatang"
+      ],
+      "approachDist": 95,
+      "profile": [
+        4,
+        2.7,
+        0.27
+      ],
+      "group": "galaxy"
+    },
+    {
+      "id": "lmc",
+      "name": "Awan Magellan Besar",
+      "category": "Galaksi Satelit Bima Sakti",
+      "color": "#a78bfa",
+      "hex": 10980346,
+      "pos": [
+        95,
+        25,
+        80
+      ],
+      "tilt": [
+        0.4,
+        0.3,
+        0.2
+      ],
+      "type": "irregular",
+      "scale": 0.35,
+      "desc": "Galaksi satelit terdekat yang dapat diamati dengan mata telanjang dari belahan bumi selatan, mengorbit tidak jauh dari Bima Sakti.",
+      "metrics": [
+        "Jarak: ~160.000 thn cahaya",
+        "Tipe: Satelit / Tak Beraturan",
+        "Grup: Grup Lokal",
+        "Visibilitas: Mata Telanjang (Selatan)"
+      ],
+      "approachDist": 42,
+      "profile": [
+        1,
+        2,
+        0.13
+      ],
+      "group": "galaxy"
+    },
+    {
+      "id": "andromeda",
+      "name": "Galaksi Andromeda (M31)",
+      "category": "Galaksi Spiral Besar",
+      "color": "#c084fc",
+      "hex": 12616956,
+      "pos": [
+        165,
+        58,
+        -110
+      ],
+      "tilt": [
+        0.55,
+        0.4,
+        -0.25
+      ],
+      "type": "spiral",
+      "scale": 0.78,
+      "desc": "Galaksi spiral besar terdekat dari Bima Sakti dengan struktur tampak ~260.000 tahun cahaya dan ~200 miliar+ bintang. Diprediksi bergabung dengan Bima Sakti ~4 miliar tahun lagi.",
+      "metrics": [
+        "Jarak: 2,5 juta thn cahaya",
+        "Diameter Tampak: ~260.000 thn cahaya",
+        "Bintang: ~200 miliar+",
+        "Tipe: Spiral Berbatang"
+      ],
+      "approachDist": 62,
+      "profile": [
+        2,
+        3.0,
+        0.2
+      ],
+      "group": "galaxy"
+    },
+    {
+      "id": "triangulum",
+      "name": "Galaksi Triangulum (M33)",
+      "category": "Galaksi Spiral Grup Lokal",
+      "color": "#67e8f9",
+      "hex": 6809849,
+      "pos": [
+        135,
+        85,
+        -55
+      ],
+      "tilt": [
+        0.35,
+        -0.5,
+        0.4
+      ],
+      "type": "spiral",
+      "scale": 0.46,
+      "desc": "Anggota terbesar ketiga di Grup Lokal setelah Andromeda dan Bima Sakti, terkenal dengan lengan spiral biru muda penuh pembentukan bintang.",
+      "metrics": [
+        "Jarak: ~3 juta thn cahaya",
+        "Diameter: ~60.000 thn cahaya",
+        "Grup: Grup Lokal",
+        "Tipe: Spiral"
+      ],
+      "approachDist": 48,
+      "profile": [
+        3,
+        2.4,
+        0.12
+      ],
+      "group": "galaxy"
+    },
+    {
+      "id": "pinwheel",
+      "name": "Galaksi Pinwheel (M101)",
+      "category": "Galaksi Spiral Raksasa",
+      "color": "#93c5fd",
+      "hex": 9684477,
+      "pos": [
+        -165,
+        72,
+        -105
+      ],
+      "tilt": [
+        0.15,
+        0.2,
+        0.1
+      ],
+      "type": "spiral",
+      "scale": 0.68,
+      "desc": "Cakram spiral raksasa berisi bintang, gas, dan debu selebar 170.000 tahun cahaya, hampir dua kali diameter Bima Sakti.",
+      "metrics": [
+        "Diameter: 170.000 thn cahaya",
+        "Skala vs Bima Sakti: ~1,7× lebih lebar",
+        "Tipe: Spiral Raksasa",
+        "Katalog: Messier 101"
+      ],
+      "approachDist": 56,
+      "profile": [
+        4,
+        2.7,
+        0.13
+      ],
+      "group": "galaxy"
+    },
+    {
+      "id": "whirlpool",
+      "name": "Galaksi Whirlpool (M51)",
+      "category": "Galaksi Spiral Berinteraksi",
+      "color": "#f472b6",
+      "hex": 16020150,
+      "pos": [
+        -155,
+        32,
+        130
+      ],
+      "tilt": [
+        0.45,
+        0.1,
+        -0.2
+      ],
+      "type": "whirlpool",
+      "scale": 0.56,
+      "desc": "Galaksi spiral ikonik yang sedang berinteraksi gravitasi dengan galaksi pendamping NGC 5195, membentuk lengan spiral tajam yang memukau.",
+      "metrics": [
+        "Jarak: ~23–31 juta thn cahaya",
+        "Diameter: ~90.000 thn cahaya",
+        "Pasangan: NGC 5195",
+        "Katalog: Messier 51"
+      ],
+      "approachDist": 52,
+      "profile": [
+        2,
+        2.8,
+        0.15
+      ],
+      "group": "galaxy"
+    },
+    {
+      "id": "sombrero",
+      "name": "Galaksi Sombrero (M104)",
+      "category": "Galaksi Spiral Cakram Tepi",
+      "color": "#fde047",
+      "hex": 16638023,
+      "pos": [
+        45,
+        55,
+        -185
+      ],
+      "tilt": [
+        1.38,
+        0.2,
+        0.1
+      ],
+      "type": "sombrero",
+      "scale": 0.62,
+      "desc": "Memiliki inti cahaya yang sangat terang dan jalur debu simetris menyerupai topi sombrero, dikelilingi sekitar 2.000 gugus bola bintang.",
+      "metrics": [
+        "Jarak: 28 juta thn cahaya",
+        "Gugus Bola: ~2.000 gugus",
+        "Katalog: Messier 104",
+        "Tipe: Spiral / Cakram Debu"
+      ],
+      "approachDist": 54,
+      "profile": [
+        0,
+        0,
+        0.32
+      ],
+      "group": "galaxy"
+    },
+    {
+      "id": "m87",
+      "name": "Messier 87 (M87)",
+      "category": "Galaksi Elips Superraksasa",
+      "color": "#fdba74",
+      "hex": 16628340,
+      "pos": [
+        -115,
+        95,
+        160
+      ],
+      "tilt": [
+        0.3,
+        0.5,
+        0.2
+      ],
+      "type": "elliptical",
+      "scale": 0.72,
+      "desc": "Galaksi elips superraksasa di Gugus Virgo yang menjadi rumah bagi beberapa triliun bintang dan lubang hitam supermasif ikonik.",
+      "metrics": [
+        "Jarak: 54 juta thn cahaya",
+        "Diameter: ~132.000 thn cahaya",
+        "Bintang: Beberapa triliun",
+        "Tipe: Elips Superraksasa"
+      ],
+      "approachDist": 58,
+      "profile": [
+        0,
+        0,
+        0.46
+      ],
+      "group": "galaxy"
+    }
+  ]
+}
