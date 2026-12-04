@@ -1,21 +1,48 @@
 # Astro Space
 
-Native Unity migration of Astro-Space v1.1.1: an Indonesian-language 3D space explorer built with C#, URP, and UI Toolkit.
+Penjelajah luar angkasa interaktif berbahasa Indonesia, dibangun ulang sebagai aplikasi Unity native dari referensi HTML Astro-Space v1.1.1. Pilih Matahari, planet, Bulan, bintang, dan galaksi; baca ringkasannya; pindah antar skala tata surya, bintang, dan galaksi.
 
-## Requirements
+## Tampilan aplikasi
 
-- Unity **6000.6.11f1** (project version is locked)
-- Open this folder as a Unity project
+| Beranda | Mode 3D | Katalog |
+|---|---|---|
+| ![Layar beranda Astro Space: pratinjau Bumi dan Bulan, judul “Jelajahi alam semesta,” tombol 3D/AR](Docs/README/landing.png) | ![Mode Visualisasi 3D: Bumi diperbesar dengan label, kartu info, dan kontrol bawah](Docs/README/explorer.png) | ![Katalog objek dengan tab tata surya, bintang, dan galaksi](Docs/README/catalog.png) |
 
-## Project layout
+Tangkapan di atas diambil dari Play Mode Editor pada ukuran 452×687. Pratinjau beranda tampilkan Bumi–Bulan sebagai pemanasan visual; eksplorasi penuh dimulai dari tombol **Visualisasi 3D**.
 
-- `Assets/AstroSpace/` — runtime code, UI, shaders, scenes, and source assets
-- `Packages/` — Unity package manifest and lockfile
-- `ProjectSettings/` — Unity project configuration
-- `Docs/` — migration notes, audits, and runtime/parity evidence
+> Referensi HTML asli hanya acuan baca-saja. Perbandingan langsung tersedia di [`Docs/Parity/`](Docs/Parity/).
 
-## Status
+## Bisa apa saja
 
-The native landing screen, explorer, catalog, and 24 selectable catalog entries have Editor Play Mode evidence. Full visual parity is not claimed. Android build and physical-device AR/camera/orientation behavior remain unverified; AR is orientation-based passthrough, not SLAM.
+- Beranda dengan pratinjau Bumi–Bulan, ajakan masuk 3D/AR, kontrol tema, dan atribusi.
+- Mode **Visualisasi 3D**: seret untuk melihat sekeliling, cubit/scroll untuk zoom, ketuk objek untuk memilih.
+- **Katalog 24 objek**: 10 tata surya, 6 bintang, 8 galaksi — semua bisa dipilih dan didekati dari daftar.
+- **Kartu info** tiap objek: nama, kategori, deskripsi, dan metrik ringkas.
+- **Tiga skala eksplorasi**: Tata Surya, Bima Sakti, Galaksi Lain, plus preset zoom.
+- Tema terang/gelap, audio hud prosedural, indikator status, toast, dan kontrol jangkar portal.
 
-See [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md) for the latest checks and limitations.
+## Menjalankan
+
+Butuh Unity **6000.6.11f1** (versi ini dikunci untuk proyek ini).
+
+1. Buka folder ini sebagai proyek Unity.
+2. Buka scene `Assets/AstroSpace/Scenes/AstroSpace.unity`.
+3. Tekan Play: mulai dari beranda, lalu pilih **Visualisasi 3D**.
+
+## Struktur
+
+- `Assets/AstroSpace/` — kode runtime, UI Toolkit, shader, scene, dan aset.
+- `Packages/` — manifest dan lockfile paket Unity.
+- `ProjectSettings/` — konfigurasi proyek.
+- `Tools/` — skrip impor/audit sumber referensi.
+- `Docs/` — arsitektur, audit, bukti uji, dan gambar perbandingan.
+- `Docs/Parity/` — tangkapan HTML vs Unity dan data pengukuran.
+- `Docs/README/` — gambar yang dipakai README ini.
+
+## Status dan batasan
+
+Paritas penuh belum diklaim. Bukti Play Mode Editor mencakup tata letak beranda, 24/24 objek dapat dipilih dari katalog, preset zoom, label, jeda/lanjut animasi, tema, audio, dan kontrol portal. Detailnya ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md). Build Android dan perilaku kamera/orientasi AR di perangkat fisik belum terverifikasi; AR di sini adalah orientasi/kamera passthrough, bukan SLAM.
+
+## Atribusi
+
+Peta planet, Bulan, cincin Saturnus, dan latar langit diadaptasi dari [Solar System Scope](https://www.solarsystemscope.com/textures/) (© Solar System Scope) melalui [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Peta Bumi memadukan data geografis dan citra NASA Blue Marble. Resolusi, warna, dan kanal tekstur disesuaikan untuk proyek ini.
