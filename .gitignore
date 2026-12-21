@@ -35,3 +35,6 @@ unity-init.log
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Unity build scratch
+.utmp/

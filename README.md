@@ -38,10 +38,17 @@ Butuh Unity **6000.6.11f1** (versi ini dikunci untuk proyek ini).
 - `Docs/` — arsitektur, audit, bukti uji, dan gambar perbandingan.
 - `Docs/Parity/` — tangkapan HTML vs Unity dan data pengukuran.
 - `Docs/README/` — gambar yang dipakai README ini.
+- `Docs/Android/` — tangkapan uji di perangkat Android nyata.
 
 ## Status dan batasan
 
-Paritas penuh belum diklaim. Bukti Play Mode Editor mencakup tata letak beranda, 24/24 objek dapat dipilih dari katalog, preset zoom, label, jeda/lanjut animasi, tema, audio, dan kontrol portal. Detailnya ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md). Build Android dan perilaku kamera/orientasi AR di perangkat fisik belum terverifikasi; AR di sini adalah orientasi/kamera passthrough, bukan SLAM.
+Paritas penuh belum diklaim. Bukti Play Mode Editor mencakup tata letak beranda, 24/24 objek dapat dipilih dari katalog, preset zoom, label, jeda/lanjut animasi, tema, audio, dan kontrol portal.
+
+Uji perangkat Android (debug APK, **realme RMX3301 · Android 15**): beranda tampil saat cold launch, **Mode AR** menampilkan kamera belakang dengan overlay tata surya setelah izin kamera diberikan, dan sensor rotasi/gyro aktif selama AR lalu dilepas saat kembali ke Mode Simulasi.
+
+![Mode AR di HP: kamera belakang menampilkan meja dan keyboard, dengan tata surya dan label sebagai overlay](Docs/Android/android-03-ar-passthrough.png)
+
+Belum diverifikasi: paritas visual penuh, build rilis/AAB bertanda tangan, serta perangkat lain. AR di sini adalah orientasi + kamera passthrough (3DoF), bukan SLAM. Detail bukti ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md).
 
 ## Atribusi
 
