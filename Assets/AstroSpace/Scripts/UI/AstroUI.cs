@@ -21,13 +21,13 @@ namespace AstroSpace
         private bool bindingsInstalled;
         private IVisualElementScheduledItem initializeRetry;
         private VisualElement root, home, viewport, labels, info, catalog, menu, guide, toast, preview, sheet;
-        private ScrollView catalogList, inspector;
+        private ScrollView homeScroll, catalogList, inspector;
         private Slider zoomSlider, pitchSlider;
         private Texture shownPreview;
         private CelestialBody presented;
         private bool homeShown, homeArPending, dark, creditsOpen, soundEnabled, compact, layoutReady, expanded, catalogOpen;
         private int catalogGroup, pointer = -1, lastScale = -1, lastPitch = int.MinValue;
-        private float toastUntil, dragDistance;
+        private float uiScale = 1f, toastUntil, dragDistance;
         private Vector2 lastPointer;
         private Rect lastSafeArea;
         private Vector2Int lastLayoutSize;
@@ -71,10 +71,10 @@ namespace AstroSpace
             icons.Clear(); iconGlyphs.Clear(); buttonCopy.Clear(); projected.Clear(); presented = null;
             home = Q("home"); viewport = Q("viewport"); labels = Q("labels"); info = Q("infoCard");
             catalog = Q("catalog"); menu = Q("menu"); guide = Q("guide"); toast = Q("toast"); preview = Q("preview");
-            sheet = Q("bottomSheet"); catalogList = root.Q<ScrollView>("catalogList"); inspector = root.Q<ScrollView>("inspectorBody");
+            sheet = Q("bottomSheet"); homeScroll = root.Q<ScrollView>("home"); catalogList = root.Q<ScrollView>("catalogList"); inspector = root.Q<ScrollView>("inspectorBody");
             zoomSlider = root.Q<Slider>("zoomSlider"); pitchSlider = root.Q<Slider>("pitchSlider");
             if (home == null || viewport == null || labels == null || info == null || catalog == null || menu == null ||
-                guide == null || toast == null || preview == null || sheet == null || catalogList == null || inspector == null ||
+                guide == null || toast == null || preview == null || sheet == null || homeScroll == null || catalogList == null || inspector == null ||
                 zoomSlider == null || pitchSlider == null)
             {
                 root = null;
@@ -296,8 +296,7 @@ namespace AstroSpace
         private void LateUpdate()
         {
             if (!controller) return;
-            if (Document && Document.panelSettings && Document.panelSettings.scaleMode != PanelScaleMode.ConstantPixelSize)
-                Document.panelSettings.scaleMode = PanelScaleMode.ConstantPixelSize;
+            ApplyPanelScale();
             if (!Document || !bindingsInstalled || root == null || root.parent != Document.rootVisualElement)
             {
                 Initialize(controller);
@@ -319,10 +318,36 @@ namespace AstroSpace
             if (toastUntil > 0 && Time.unscaledTime >= toastUntil) { toast.AddToClassList("off"); toastUntil = 0; }
         }
 
+        // The panel works in logical (dp-like) pixels; compute the density once per frame
+        // so phones render CSS-sized UI instead of raw 1080px desktop-scale pixels.
+        private void ApplyPanelScale()
+        {
+            var panel = Document ? Document.panelSettings : null;
+            if (!panel) return;
+            if (panel.scaleMode != PanelScaleMode.ConstantPixelSize) panel.scaleMode = PanelScaleMode.ConstantPixelSize;
+            float dpi = Screen.dpi;
+            float next = 1f;
+            if (Application.isMobilePlatform)
+            {
+                next = dpi > 1f ? dpi / 160f : Mathf.Min(Screen.width, Screen.height) / 420f;
+                next = Mathf.Clamp(next, 1f, 4f);
+            }
+            if (Mathf.Abs(panel.scale - next) > .001f)
+            {
+                panel.scale = next;
+                if (Application.isMobilePlatform)
+                    Debug.Log($"AstroUI density scale {next:0.##} (screen {Screen.width}x{Screen.height}, dpi {dpi:0}, logical {Screen.width / next:0}x{Screen.height / next:0})");
+            }
+            uiScale = next;
+        }
+
         private void ResizePreview(Rect rect)
         {
             if ((int)rect.width > 0 && (int)rect.height > 0)
-                controller.World?.ResizePreview(Mathf.RoundToInt(rect.width), Mathf.RoundToInt(rect.height));
+            {
+                float width = Mathf.Min(rect.width * uiScale, 1280f);
+                controller.World?.ResizePreview(Mathf.RoundToInt(width), Mathf.Max(1, Mathf.RoundToInt(width * rect.height / rect.width)));
+            }
             if (controller.Preview != shownPreview) UpdatePreview();
         }
 
@@ -524,6 +549,10 @@ namespace AstroSpace
             layoutReady = true; compact = nextCompact;
             root.EnableInClassList("compact-ui", compact);
             root.EnableInClassList("narrow-ui", width <= 480);
+            var scroller = compact ? ScrollerVisibility.Hidden : ScrollerVisibility.Auto;
+            homeScroll.verticalScrollerVisibility = scroller;
+            catalogList.verticalScrollerVisibility = scroller;
+            inspector.verticalScrollerVisibility = scroller;
             float titleSize = Mathf.Clamp(width * .07f, 26f, 32f);
             var title = home.Q(className: "home-title");
             title.style.fontSize = titleSize;
@@ -538,7 +567,9 @@ namespace AstroSpace
             inner.style.paddingRight = 16 + (Screen.width - safe.xMax) * sx;
             inner.style.paddingBottom = 24 + bottom;
             inner.style.minHeight = height;
-            preview.style.height = width >= 1024 ? Mathf.Clamp(height * .52f, 320, 560) : Mathf.Clamp(height * .42f, 280, 420);
+            float previewHeight = width >= 1024 ? Mathf.Clamp(height * .52f, 320, 560) : Mathf.Clamp(height * .42f, 280, 420);
+            if (compact) previewHeight = Mathf.Min(previewHeight, Mathf.Max(200f, (width - 32f - safe.xMin * sx - (Screen.width - safe.xMax) * sx) * .62f));
+            preview.style.height = previewHeight;
             if (breakpointChanged) SetSheet(!compact && height >= 470);
             else LayoutPanels(width, height);
 
@@ -555,7 +586,7 @@ namespace AstroSpace
             Q("topbar").style.paddingLeft = left; Q("topbar").style.paddingRight = right;
             Q("zoomControls").style.right = right;
             info.style.left = left; info.style.width = Mathf.Min(340, Mathf.Max(200, width - left - right));
-            float cardBottom = bottom + (expanded ? (compact ? 236 : 216) : (compact ? 148 : 132));
+            float cardBottom = bottom + (expanded ? (compact ? 266 : 216) : (compact ? 148 : 132));
             info.style.bottom = cardBottom;
             inspector.style.maxHeight = Mathf.Max(54, height - cardBottom - top - 132);
             catalog.style.width = Mathf.Min(320, Mathf.Max(200, width - left - right));

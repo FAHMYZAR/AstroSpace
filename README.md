@@ -44,11 +44,15 @@ Butuh Unity **6000.6.11f1** (versi ini dikunci untuk proyek ini).
 
 Paritas penuh belum diklaim. Bukti Play Mode Editor mencakup tata letak beranda, 24/24 objek dapat dipilih dari katalog, preset zoom, label, jeda/lanjut animasi, tema, audio, dan kontrol portal.
 
-Uji perangkat Android (debug APK, **realme RMX3301 · Android 15**): beranda tampil saat cold launch, **Mode AR** menampilkan kamera belakang dengan overlay tata surya setelah izin kamera diberikan, dan sensor rotasi/gyro aktif selama AR lalu dilepas saat kembali ke Mode Simulasi.
+Uji perangkat Android (debug APK, **realme RMX3301 · Android 15**): beranda tampil saat cold launch, **Mode AR** menampilkan kamera belakang dengan overlay tata surya setelah izin kamera diberikan, dan sensor rotasi/gyro aktif selama AR lalu dilepas saat kembali ke Mode Simulasi. UI menghitung skala kepadatan layar saat runtime (`dpi/160`; di HP ini 2,63 → area logis 411×919) lalu memakai tata letak ringkas: teks dan tombol terbaca, bilah atas ikon-saja, tab bawah penuh, kartu info dan sheet tidak bertumpuk.
+
+| Beranda di HP | Katalog di HP |
+|---|---|
+| ![Beranda Astro Space di HP: pratinjau Bumi–Bulan, judul, tombol Visualisasi 3D dan Mode AR](Docs/Android/android-02-landing.png) | ![Katalog di HP dengan tab Tata Surya, Bintang, Galaksi dan daftar objek](Docs/Android/android-06-catalog.png) |
 
 ![Mode AR di HP: kamera belakang menampilkan meja dan keyboard, dengan tata surya dan label sebagai overlay](Docs/Android/android-03-ar-passthrough.png)
 
-Belum diverifikasi: paritas visual penuh, build rilis/AAB bertanda tangan, serta perangkat lain. AR di sini adalah orientasi + kamera passthrough (3DoF), bukan SLAM. Detail bukti ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md).
+Belum diverifikasi: paritas visual penuh, build rilis/AAB bertanda tangan, perangkat lain, serta tablet/lanskap dan kepadatan layar lain. AR di sini adalah orientasi + kamera passthrough (3DoF), bukan SLAM. Detail bukti ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md).
 
 ## Atribusi
 
