@@ -23,11 +23,19 @@ Tangkapan di atas diambil dari Play Mode Editor pada ukuran 452×687. Pratinjau 
 
 ## Menjalankan
 
+### Unduh APK rilis
+
+APK rilis bertanda tangan **Astro Space v1.1.1** (package `com.astro.space`, arm64-v8a, minSdk 26, targetSdk 36) tersedia di [GitHub Releases](https://github.com/FAHMYZAR/AstroSpace/releases/latest) (`AstroSpace-v1.1.1-release.apk`, ±32,9 MB). Di perangkat Android 8.0+, pasang APK lalu izinkan kamera saat pertama memakai **Mode AR**. Keystore dan kata sandinya sengaja tidak disimpan di repositori.
+
+### Dari Unity
+
 Butuh Unity **6000.6.11f1** (versi ini dikunci untuk proyek ini).
 
 1. Buka folder ini sebagai proyek Unity.
 2. Buka scene `Assets/AstroSpace/Scenes/AstroSpace.unity`.
 3. Tekan Play: mulai dari beranda, lalu pilih **Visualisasi 3D**.
+
+Untuk build Android rilis, sediakan keystore sendiri lalu isi `Player Settings → Publishing Settings` (custom keystore `Keystore/icbearspace-release.jks` dengan alias `icbearspace` tidak ikut di-commit).
 
 ## Struktur
 
@@ -52,7 +60,11 @@ Uji perangkat Android (debug APK, **realme RMX3301 · Android 15**): beranda tam
 
 ![Mode AR di HP: kamera belakang menampilkan meja dan keyboard, dengan tata surya dan label sebagai overlay](Docs/Android/android-03-ar-passthrough.png)
 
-Belum diverifikasi: paritas visual penuh, build rilis/AAB bertanda tangan, perangkat lain, tablet dan kepadatan layar lain, serta uji operator terkontrol untuk arah putar kiri/kanan setelah perbaikan ini (perbaikan diverifikasi lewat log attitude + rotasi kamera pada perangkat nyata dan analisis sampel gravitasi). AR di sini adalah orientasi + kamera passthrough (3DoF), bukan SLAM, jadi geseran/translasi HP tidak dikompensasi. Detail bukti ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md).
+**Rilis v1.1.1 (APK bertanda tangan):** package diganti menjadi `com.astro.space` (versi 1.1.1, versionCode 2) agar tidak bentrok dengan pemasangan debug lama. Ikon launcher adaptif dibuat dari mark orbit yang sama dengan logo di bilah atas aplikasi: latar gradien biru merek, foreground mark orbit putih; seluruh 6 densitas adaptive icon (81–432 px) diisi dan skrip pembuatnya ada di `Tools/make_app_icon.py` (pratinjau: `Docs/Android/android-release-launcher-icon-preview.png`). APK ditandatangani dengan keystore dari proyek AgentKasir (alias `icbearspace`, sha256 sertifikat `369e4f27…348a483`) dan lolos `apksigner verify`; `aapt` mengonfirmasi package `com.astro.space`, versionName `1.1.1`, versionCode `2`, label `Astro Space`, ikon adaptif, serta tanpa flag `DEBUGGABLE`.
+
+Uji APK rilis di perangkat nyata (**realme RMX3301 · Android 15**, 22 Des 2026): `adb install -r` berhasil; cold launch menampilkan beranda dengan footer v1.1.1 (`android-17`); ikon launcher baru tampil di laci aplikasi dan cocok dengan logo bilah atas (`android-20`); ketuk **Mode AR** memunculkan dialog izin kamera sistem (`android-18`), dan setelah **While using the app** kamera passthrough serta overlay AR langsung aktif (`android-19`). Uji 3D/katalog/rotasi gyro pada APK rilis belum diulang setelah perangkat terputus; bukti fungsi tersebut berasal dari build debug commit `9cda4d6` (kode runtime sama, hanya pengaturan paket/ikon/tanda tangan yang berubah).
+
+Belum diverifikasi: paritas visual penuh, AAB untuk Play Store, perangkat lain, tablet dan kepadatan layar lain, uji ulang 3D/rotasi gyro pada APK rilis, serta uji operator terkontrol untuk arah putar kiri/kanan setelah perbaikan ini (perbaikan diverifikasi lewat log attitude + rotasi kamera pada perangkat nyata dan analisis sampel gravitasi). AR di sini adalah orientasi + kamera passthrough (3DoF), bukan SLAM, jadi geseran/translasi HP tidak dikompensasi. Detail bukti ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md).
 
 ## Atribusi
 

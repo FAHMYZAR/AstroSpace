@@ -38,3 +38,6 @@ Desktop.ini
 
 # Unity build scratch
 .utmp/
+
+# Local release signing keystore (not for VCS)
+Keystore/
