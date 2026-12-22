@@ -311,7 +311,6 @@ namespace AstroSpace
             }
         }
         private static float Shortest(float angle) => Mathf.Repeat(angle + 180f, 360f) - 180f;
-        private void OnApplicationPause(bool pause) { if (pause) StopAR(); }
         private void OnDestroy()
         {
             if (ambient) Destroy(ambient);

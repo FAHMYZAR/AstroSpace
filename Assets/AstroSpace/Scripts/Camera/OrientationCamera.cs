@@ -26,6 +26,7 @@ namespace AstroSpace
             view = camera;
             result = callback;
             wanted = true;
+            waitingForPermission = false;
             request = StartCoroutine(StartFeed());
         }
 
@@ -81,20 +82,21 @@ namespace AstroSpace
             return mesh;
         }
 
-        bool permissionDone, permissionGranted;
+        bool permissionDone, waitingForPermission;
 
         IEnumerator EnsureCameraPermission()
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (Permission.HasUserAuthorizedPermission(Permission.Camera)) yield break;
             permissionDone = false;
-            permissionGranted = false;
+            waitingForPermission = true;
             var callbacks = new PermissionCallbacks();
-            callbacks.PermissionGranted += _ => { permissionGranted = true; permissionDone = true; };
-            callbacks.PermissionDenied += _ => { permissionGranted = false; permissionDone = true; };
+            callbacks.PermissionGranted += _ => permissionDone = true;
+            callbacks.PermissionDenied += _ => permissionDone = true;
+            callbacks.PermissionDeniedAndDontAskAgain += _ => permissionDone = true;
             Permission.RequestUserPermission(Permission.Camera, callbacks);
-            float deadline = Time.realtimeSinceStartup + 30f;
-            while (!permissionDone && wanted && Time.realtimeSinceStartup < deadline) yield return null;
+            while (!permissionDone && wanted) yield return null;
+            waitingForPermission = false;
 #endif
             yield break;
         }
@@ -104,6 +106,7 @@ namespace AstroSpace
         public void End()
         {
             wanted = false;
+            waitingForPermission = false;
             if (request != null) { StopCoroutine(request); request = null; }
             Release();
         }
@@ -118,9 +121,16 @@ namespace AstroSpace
 
         void OnApplicationPause(bool pause)
         {
-            if (!gameObject.scene.IsValid()) return;
-            if (!wanted) return;
-            if (pause) { if (request != null) StopCoroutine(request); request = null; Release(); }
+            if (!gameObject.scene.IsValid() || !wanted) return;
+            // The system camera-permission dialog pauses the activity; keep this coroutine alive so
+            // the granted result can continue straight into the camera feed and gyroscope startup.
+            if (waitingForPermission) return;
+            if (pause)
+            {
+                if (request != null) StopCoroutine(request);
+                request = null;
+                Release();
+            }
             else if (request == null && !Active) request = StartCoroutine(StartFeed());
         }
 
@@ -130,13 +140,22 @@ namespace AstroSpace
             Release();
         }
 
+        // Screen orientation relative to the device's natural portrait frame (counter-clockwise degrees).
+        static float ScreenAngle()
+        {
+            switch (Screen.orientation)
+            {
+                case ScreenOrientation.LandscapeLeft: return 90f;
+                case ScreenOrientation.LandscapeRight: return -90f;
+                case ScreenOrientation.PortraitUpsideDown: return 180f;
+                default: return 0f;
+            }
+        }
+
         public Quaternion Attitude()
         {
             var a = Input.gyro.attitude;
-            float roll = Screen.orientation == ScreenOrientation.LandscapeLeft ? 90 :
-                         Screen.orientation == ScreenOrientation.LandscapeRight ? -90 :
-                         Screen.orientation == ScreenOrientation.PortraitUpsideDown ? 180 : 0;
-            return Quaternion.Euler(90, 0, 0) * new Quaternion(a.x, a.y, -a.z, -a.w) * Quaternion.Euler(0, 0, roll);
+            return Quaternion.Euler(90, 0, 0) * new Quaternion(a.x, a.y, -a.z, -a.w) * Quaternion.Euler(0, 0, ScreenAngle());
         }
 
         void LateUpdate()
@@ -144,13 +163,14 @@ namespace AstroSpace
             if (!Active || !feed || !surface) return;
             const float depth = 700f;
             float half = depth * Mathf.Tan(view.fieldOfView * Mathf.Deg2Rad * .5f);
-            bool sideways = feed.videoRotationAngle % 180 != 0;
+            float rotationAngle = feed.videoRotationAngle + ScreenAngle();
+            bool sideways = Mathf.Abs(Mathf.DeltaAngle(0f, rotationAngle)) % 180f > 45f;
             float aspect = (float)feed.width / feed.height;
             float oriented = sideways ? 1f / aspect : aspect;
             float height = Mathf.Max(2 * half, 2 * half * view.aspect / oriented) * 1.02f;
             float width = height * oriented;
             surface.localPosition = Vector3.forward * depth;
-            surface.localRotation = Quaternion.Euler(0, 0, -feed.videoRotationAngle);
+            surface.localRotation = Quaternion.Euler(0, 0, -rotationAngle);
             surface.localScale = new Vector3(sideways ? height : width, (sideways ? width : height) * (feed.videoVerticallyMirrored ? -1 : 1), 1);
         }
 
