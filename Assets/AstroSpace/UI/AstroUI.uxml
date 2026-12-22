@@ -134,7 +134,7 @@
           <ui:Label name="homeStatus" class="status hidden" />
         </ui:VisualElement>
         <ui:VisualElement class="home-footer">
-          <ui:Label text="Astro Space · v1.1.1" class="footer-version" />
+          <ui:Label text="Astro Space · v1.1.2" class="footer-version" />
           <ui:Button name="creditsToggle" text="Kredit visual" class="credits-heading" />
           <ui:VisualElement name="creditsBody" class="hidden">
             <ui:Label text="Peta planet, Bulan, cincin Saturnus, dan latar langit diadaptasi dari Solar System Scope, © Solar System Scope, melalui CC BY 4.0. Peta Bumi memadukan data geografis dan citra NASA Blue Marble. Resolusi, warna, dan kanal tekstur disesuaikan untuk layar." class="credits-copy" />

@@ -25,8 +25,7 @@ namespace AstroSpace
         private float inspectYaw, inspectPitch;
         private float renderedZoom = 30f;
         private Vector2 pendingDrag;
-        private Quaternion gyroOffset = Quaternion.identity;
-        private bool gyroCalibrated, arMode;
+        private bool gyroPrimed, arMode;
         private int quality = 1;
         private AudioSource audioSource;
         private AudioSource ambient;
@@ -90,55 +89,47 @@ namespace AstroSpace
         private void EnterHomeExplore()
         {
             Home = false;
-            gyroCalibrated = false;
-            gyroOffset = Quaternion.identity;
-            CalibrateGyro();
+            gyroPrimed = false;
             SetPitch(84f);
         }
-        // Map the current virtual view onto the phone's current physical attitude so the gyro
-        // camera starts exactly where the 3D view left off, then stays world-locked as the phone moves.
-        // Called every AR frame until the sensor reports a usable quaternion (the first reads after
-        // Input.gyro.enabled = true are often 0,0,0,0, which would otherwise corrupt the offset).
-        private void CalibrateGyro()
-        {
-            if (gyroCalibrated || Orientation == null || !Orientation.Tracking) return;
-            if (!Orientation.TryGetAttitude(out var attitude)) return;
-            gyroOffset = Quaternion.Inverse(attitude) * ViewCamera.transform.rotation;
-            gyroCalibrated = true;
-        }
+        // The AR camera takes the device attitude directly (no entry offset), so the Unity world is
+        // the physical room: world up is real up, the default anchor sits on the real ceiling and a
+        // pinned anchor stays on the same physical surface across AR sessions, like the reference.
         private void ShowARStartedToast() { Beep(880, .12f); UI?.ShowToast("Kamera AR aktif. Dongakkan HP ke atas untuk melihat galaksi."); }
         private void StopAR()
         {
             arMode = false;
-            gyroCalibrated = false;
+            gyroPrimed = false;
             Orientation?.End();
             World.SetPreviewVisible(UI != null && Home);
         }
         public void PinPortal()
         {
+            // Reference anchorPortalToCurrentAim: portal CEILING_Y units from the room origin along the
+            // aimed direction, plane perpendicular to it, selection dropped and astronaut sent back to
+            // the origin. The look direction itself is never rewritten.
             var forward = ViewCamera.transform.forward;
             World.Portal.position = forward * PortalDistance;
             World.Portal.rotation = Quaternion.FromToRotation(Vector3.down, -forward);
             Selected = null;
-            if (!GyroActive)
-            {
-                yaw = targetYaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
-                Pitch = targetPitch = Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f)) * Mathf.Rad2Deg;
-            }
             Beep(820, .1f); UI?.ShowToast("Portal ditempel di bidang ini.");
         }
         public void Zenith()
         {
+            // Reference resetAnchorToOverheadCeiling: anchor strictly overhead, astronaut back to the
+            // origin, manual view only nudged to 75° (yaw untouched).
             World.Portal.SetPositionAndRotation(Vector3.up * PortalDistance, Quaternion.identity);
-            Selected = null; yaw = targetYaw = 0f; ViewCamera.transform.position = Vector3.zero;
+            Selected = null;
             if (!GyroActive) SetPitch(75f);
             Beep(680, .08f); UI?.ShowToast("Jangkar kembali ke langit-langit atas.");
         }
+        // Guide button "Arahkan ke atas": only steers the manual look (the gyro owns the view in AR).
+        public void PointUp() { SetPitch(78f); Beep(740, .1f); }
         public void SetScale(int scale)
         {
             Beep(520, .08f);
             SetZoom(scale == 0 ? 26f : scale == 1 ? 54f : 84f);
-            Selected = null; ViewCamera.transform.position = Vector3.zero;
+            Selected = null;
             if (!GyroActive) { targetPitch = 84f; targetYaw = 0f; }
         }
         public void Select(CelestialBody body, bool close = false)
@@ -158,8 +149,8 @@ namespace AstroSpace
         public void ResetView()
         {
             int scale = Selected?.Id != "milkyway" && Selected?.Group == "galaxy" ? 2 : Selected?.Group == "star" || Selected?.Id == "milkyway" ? 1 : Zoom > 68 ? 2 : Zoom > 38 ? 1 : 0;
+            Selected = null;
             if (!GyroActive) { targetPitch = 84f; targetYaw = 0f; }
-            Selected = null; ViewCamera.transform.position = Vector3.zero;
             SetZoom(scale == 0 ? 26f : scale == 1 ? 54f : 84f);
             Beep(520, .08f);
         }
@@ -250,22 +241,33 @@ namespace AstroSpace
             Pitch += (targetPitch - Pitch) * steer;
             yaw += Shortest(targetYaw - yaw) * steer;
             var gyroMode = arMode && Orientation != null && SystemInfo.supportsGyroscope;
+            var live = gyroMode && IsAR && Orientation.Tracking;
+            if (Selected != null && !Selected.Target) Selected = null;
+
+            // Astronaut position: always driven toward the room origin (or toward the selected
+            // object), in Visualisasi 3D and in AR alike — the reference drives state.camPos every
+            // frame regardless of the gyroscope, which is what keeps a pinned anchor at the aimed spot.
+            if (!Home)
+            {
+                var targetPosition = Vector3.zero;
+                if (Selected != null) targetPosition = gyroMode ? ApproachPosition() : FocusPosition();
+                ViewCamera.transform.position = Vector3.Lerp(ViewCamera.transform.position, targetPosition, follow);
+            }
+
             if (gyroMode)
             {
-                // While the AR feed is paused/resuming hold the camera instead of handing control
+                // While the AR feed is paused/resuming, hold the camera instead of handing control
                 // back to the manual 3D orbit, which would rotate the view up to the zenith.
-                if (IsAR && Orientation.Tracking)
+                if (live && Orientation.TryGetAttitude(out var attitude))
                 {
-                    CalibrateGyro();
-                    var hasAttitude = Orientation.TryGetAttitude(out var attitude);
-                    if (gyroCalibrated && hasAttitude)
-                        ViewCamera.transform.rotation = Quaternion.Slerp(ViewCamera.transform.rotation, attitude * gyroOffset, steer);
+                    if (!gyroPrimed) { ViewCamera.transform.rotation = attitude; gyroPrimed = true; }
+                    else ViewCamera.transform.rotation = Quaternion.Slerp(ViewCamera.transform.rotation, attitude, steer);
                 }
             }
             else if (!Home)
             {
-                if (Selected != null) UpdateFocusCamera(steer, follow);
-                else ViewCamera.transform.SetPositionAndRotation(Vector3.Lerp(ViewCamera.transform.position, Vector3.zero, follow), Quaternion.Euler(-Pitch, yaw, 0));
+                if (Selected != null) LookAtSelected(steer);
+                else ViewCamera.transform.rotation = Quaternion.Euler(-Pitch, yaw, 0);
             }
             World.SetView(renderedZoom, Selected, ShowsLabels, IsAR || arMode);
             ViewCamera.ResetProjectionMatrix();
@@ -297,44 +299,51 @@ namespace AstroSpace
                 if (!Home && Input.mouseScrollDelta.y != 0) SetZoom(Zoom - Mathf.Sign(Input.mouseScrollDelta.y) * 5f);
             }
         }
-        private void UpdateFocusCamera(float steer, float follow)
+        // Reference fly-to for the manual 3D view: distance from the on-screen fill, offset in portal space.
+        private Vector3 FocusPosition()
         {
-            if (Selected == null || !Selected.Target) { Selected = null; return; }
             var center = Selected.Target.position;
             float scale = World.Content ? World.Content.localScale.x : 1f;
-            float distance;
-            Vector3 offset;
             if (Selected.Group == "solar")
             {
                 float radius = Selected.Radius * (Selected.Id == "saturn" ? 2.3f : Selected.Id == "uranus" ? 2.04f : 1f) * scale;
                 float fill = .77f - .36f * Mathf.Min(1f, renderedZoom / 40f);
                 float half = Mathf.Atan(Mathf.Tan(ViewCamera.fieldOfView * Mathf.Deg2Rad * .5f) * Mathf.Min(1f, ViewCamera.aspect) * fill);
-                distance = radius / Mathf.Max(.1f, Mathf.Sin(half));
+                float distance = radius / Mathf.Max(.1f, Mathf.Sin(half));
                 float cp = Mathf.Cos(inspectPitch * Mathf.Deg2Rad);
                 var localDirection = new Vector3(cp * Mathf.Sin(inspectYaw * Mathf.Deg2Rad), Mathf.Sin(inspectPitch * Mathf.Deg2Rad), cp * Mathf.Cos(inspectYaw * Mathf.Deg2Rad));
-                offset = World.Portal.rotation * localDirection * distance;
+                return center + World.Portal.rotation * localDirection * distance;
             }
-            else if (Selected.Group == "galaxy")
+            if (Selected.Group == "galaxy")
             {
                 float radius = Selected.Radius * scale;
                 float fill = Mathf.Clamp(1.32f - renderedZoom * .009f, .57f, .94f);
                 float half = Mathf.Atan(Mathf.Tan(ViewCamera.fieldOfView * Mathf.Deg2Rad * .5f) * Mathf.Min(1f, ViewCamera.aspect) * fill);
-                distance = radius / Mathf.Max(.1f, Mathf.Tan(half));
-                offset = World.Portal.rotation * new Vector3(.08f, -.96f, .27f).normalized * distance;
+                float distance = radius / Mathf.Max(.1f, Mathf.Tan(half));
+                return center + World.Portal.rotation * new Vector3(.08f, -.96f, .27f).normalized * distance;
             }
-            else
-            {
-                distance = (Selected.ApproachDistance > 0 ? Selected.ApproachDistance : 16f) * Mathf.Max(.55f, scale);
-                offset = -center.normalized * Mathf.Min(center.magnitude, distance);
-            }
-            var desiredPosition = center + offset;
-            ViewCamera.transform.position = Vector3.Lerp(ViewCamera.transform.position, desiredPosition, follow);
-            var look = center - ViewCamera.transform.position;
-            if (look.sqrMagnitude > .001f)
-            {
-                var desiredRotation = Quaternion.LookRotation(look.normalized, World.Portal.up);
-                ViewCamera.transform.rotation = Quaternion.Slerp(ViewCamera.transform.rotation, desiredRotation, steer);
-            }
+            return ApproachPosition();
+        }
+        // Reference approach used for stars and for every selection while the gyroscope owns the view:
+        // walk toward the object until the stop distance, otherwise stay at the room origin.
+        private Vector3 ApproachPosition()
+        {
+            var center = Selected.Target.position;
+            float scale = World.Content ? World.Content.localScale.x : 1f;
+            float stop = (Selected.ApproachDistance > 0 ? Selected.ApproachDistance : 16f) * Mathf.Max(.55f, scale);
+            float distance = center.magnitude;
+            return distance > stop ? center - center / distance * stop : Vector3.zero;
+        }
+        private void LookAtSelected(float steer)
+        {
+            var look = Selected.Target.position - ViewCamera.transform.position;
+            if (look.sqrMagnitude <= .001f) return;
+            var desiredRotation = Quaternion.LookRotation(look.normalized, World.Portal.up);
+            ViewCamera.transform.rotation = Quaternion.Slerp(ViewCamera.transform.rotation, desiredRotation, steer);
+            // Keep the manual look state in sync so dropping the selection continues from this view.
+            var forward = ViewCamera.transform.forward;
+            targetYaw = yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+            targetPitch = Pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f)) * Mathf.Rad2Deg, -89.5f, 89.5f);
         }
         private static float Shortest(float angle) => Mathf.Repeat(angle + 180f, 360f) - 180f;
         private void OnDestroy()

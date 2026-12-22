@@ -143,7 +143,7 @@ namespace AstroSpace
             });
             Bind("pin", () => { controller.PinPortal(); SetHidden(menu, true); });
             Bind("zenith", () => { controller.Zenith(); SetHidden(menu, true); });
-            Bind("guidePin", () => controller.PinPortal()); Bind("guideZenith", () => controller.Zenith());
+            Bind("guidePin", () => controller.PinPortal()); Bind("guideZenith", () => controller.PointUp());
             Bind("expandSheet", () => SetSheet(!expanded));
             Bind("collapseInfo", () => SetInspectorCollapsed(!inspector.ClassListContains("hidden")));
             Bind("closeInfo", () => controller.ResetView()); Bind("return", () => controller.ResetView());
@@ -376,7 +376,7 @@ namespace AstroSpace
             Q("toggleLabels").EnableInClassList("is-on", controller.ShowsLabels);
             SetIcon("play", controller.Playing ? "pause" : "play");
             SetIcon("fullscreen", Screen.fullScreen ? "minimize" : "maximize");
-            SetHidden(guide, !ar || controller.LookingAtPortal);
+            SetHidden(guide, controller.LookingAtPortal);
             if (!Mathf.Approximately(zoomSlider.value, controller.Zoom)) zoomSlider.SetValueWithoutNotify(controller.Zoom);
             int pitch = Mathf.RoundToInt(controller.Pitch);
             if (!pitchSlider.HasPointerCapture(PointerId.mousePointerId) && Mathf.Abs(pitchSlider.value - pitch) > .5f && !pitchSlider.Contains(root.focusController?.focusedElement as VisualElement))
