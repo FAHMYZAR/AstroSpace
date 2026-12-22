@@ -44,7 +44,7 @@ Butuh Unity **6000.6.11f1** (versi ini dikunci untuk proyek ini).
 
 Paritas penuh belum diklaim. Bukti Play Mode Editor mencakup tata letak beranda, 24/24 objek dapat dipilih dari katalog, preset zoom, label, jeda/lanjut animasi, tema, audio, dan kontrol portal.
 
-Uji perangkat Android (debug APK, **realme RMX3301 · Android 15**): beranda tampil saat cold launch. Pada pemasangan baru, sekali ketuk **Mode AR** lalu izinkan kamera langsung menyalakan AR dan gyro tanpa perlu masuk **Visualisasi 3D** lebih dulu; setelah kembali dari latar belakang, AR tersambung ulang. Pratinjau kamera passthrough tegak di portrait, lanskap kiri, dan lanskap kanan (`android-12`/`android-13`). Menolak izin kamera menampilkan pesan berbahasa Indonesia dan tombol **Mode AR** bisa dicoba lagi. Sensor rotasi/gyro aktif selama AR dan dilepas saat kembali ke Mode Simulasi. UI menghitung skala kepadatan layar saat runtime (`dpi/160`; di HP ini 2,63 → area logis 411×919) lalu memakai tata letak ringkas: teks dan tombol terbaca, bilah atas ikon-saja, tab bawah penuh, kartu info dan sheet tidak bertumpuk.
+Uji perangkat Android (debug APK, **realme RMX3301 · Android 15**): beranda tampil saat cold launch. Pada pemasangan baru, sekali ketuk **Mode AR** lalu izinkan kamera langsung menyalakan AR dan gyro tanpa perlu masuk **Visualisasi 3D** lebih dulu; setelah kembali dari latar belakang, AR tersambung ulang. Pratinjau kamera passthrough tegak di portrait, lanskap kiri, dan lanskap kanan (`android-12`/`android-13`). Menolak izin kamera menampilkan pesan berbahasa Indonesia dan tombol **Mode AR** bisa dicoba lagi. Sensor rotasi/gyro aktif selama AR dan dilepas saat kembali ke Mode Simulasi. Kalibrasi gyro ditunda sampai `Input.gyro.attitude` memberi kuaternion valid (bacaan pertama setelah gyro dinyalakan bisa `0,0,0,0`); setelah itu rotasi kamera virtual mengikuti arah kamera belakang HP dan objek dunia tetap di tempatnya saat HP diputar (tidak menempel di layar). UI menghitung skala kepadatan layar saat runtime (`dpi/160`; di HP ini 2,63 → area logis 411×919) lalu memakai tata letak ringkas: teks dan tombol terbaca, bilah atas ikon-saja, tab bawah penuh, kartu info dan sheet tidak bertumpuk.
 
 | Beranda di HP | Katalog di HP |
 |---|---|
@@ -52,7 +52,7 @@ Uji perangkat Android (debug APK, **realme RMX3301 · Android 15**): beranda tam
 
 ![Mode AR di HP: kamera belakang menampilkan meja dan keyboard, dengan tata surya dan label sebagai overlay](Docs/Android/android-03-ar-passthrough.png)
 
-Belum diverifikasi: paritas visual penuh, build rilis/AAB bertanda tangan, perangkat lain, tablet dan kepadatan layar lain, serta uji gerakan fisik terkontrol untuk memastikan arah putar kamera sesuai persepsi pengguna. AR di sini adalah orientasi + kamera passthrough (3DoF), bukan SLAM. Detail bukti ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md).
+Belum diverifikasi: paritas visual penuh, build rilis/AAB bertanda tangan, perangkat lain, tablet dan kepadatan layar lain, serta uji operator terkontrol untuk arah putar kiri/kanan setelah perbaikan ini (perbaikan diverifikasi lewat log attitude + rotasi kamera pada perangkat nyata dan analisis sampel gravitasi). AR di sini adalah orientasi + kamera passthrough (3DoF), bukan SLAM, jadi geseran/translasi HP tidak dikompensasi. Detail bukti ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md).
 
 ## Atribusi
 

@@ -69,7 +69,10 @@ namespace AstroSpace
             Active = true;
             if (Tracking) Input.gyro.enabled = true;
             request = null;
-            result?.Invoke(true);
+            // Only the Begin() caller gets the startup callback; a resume restart must not re-run it.
+            var callback = result;
+            result = null;
+            callback?.Invoke(true);
         }
 
         static Mesh MakeQuad()
@@ -101,12 +104,20 @@ namespace AstroSpace
             yield break;
         }
 
-        void Fail() { request = null; End(); result?.Invoke(false); }
+        void Fail()
+        {
+            request = null;
+            var callback = result;
+            result = null;
+            End();
+            callback?.Invoke(false);
+        }
 
         public void End()
         {
             wanted = false;
             waitingForPermission = false;
+            result = null;
             if (request != null) { StopCoroutine(request); request = null; }
             Release();
         }
@@ -152,10 +163,19 @@ namespace AstroSpace
             }
         }
 
-        public Quaternion Attitude()
+        static bool IsUsableAttitude(float normSquared) =>
+            !float.IsNaN(normSquared) && normSquared > 0.25f && normSquared < 4f;
+
+        // Right after Input.gyro.enabled = true (and for a frame or two on resume) the sensor can
+        // still report the zero quaternion; never treat that as a real orientation.
+        public bool TryGetAttitude(out Quaternion attitude)
         {
             var a = Input.gyro.attitude;
-            return Quaternion.Euler(90, 0, 0) * new Quaternion(a.x, a.y, -a.z, -a.w) * Quaternion.Euler(0, 0, ScreenAngle());
+            float n = a.x * a.x + a.y * a.y + a.z * a.z + a.w * a.w;
+            if (!Tracking || !IsUsableAttitude(n)) { attitude = Quaternion.identity; return false; }
+            float inv = 1f / Mathf.Sqrt(n);
+            attitude = Quaternion.Euler(90f, 0f, 0f) * new Quaternion(a.x * inv, a.y * inv, -a.z * inv, -a.w * inv) * Quaternion.Euler(0f, 0f, ScreenAngle());
+            return true;
         }
 
         void LateUpdate()

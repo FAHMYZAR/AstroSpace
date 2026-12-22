@@ -26,6 +26,7 @@ namespace AstroSpace
         private float renderedZoom = 30f;
         private Vector2 pendingDrag;
         private Quaternion gyroOffset = Quaternion.identity;
+        private bool gyroCalibrated, arMode;
         private int quality = 1;
         private AudioSource audioSource;
         private AudioSource ambient;
@@ -67,6 +68,7 @@ namespace AstroSpace
         public void EnterAR()
         {
             if (IsAR) { EnterHomeExplore(); return; }
+            arMode = true;
             if (Orientation == null) Orientation = gameObject.AddComponent<OrientationCamera>();
             Orientation.Begin(ViewCamera, success =>
             {
@@ -88,14 +90,27 @@ namespace AstroSpace
         private void EnterHomeExplore()
         {
             Home = false;
-            gyroOffset = Orientation != null && Orientation.Tracking
-                ? Quaternion.Inverse(Orientation.Attitude()) * ViewCamera.transform.rotation
-                : Quaternion.identity;
+            gyroCalibrated = false;
+            gyroOffset = Quaternion.identity;
+            CalibrateGyro();
             SetPitch(84f);
+        }
+        // Map the current virtual view onto the phone's current physical attitude so the gyro
+        // camera starts exactly where the 3D view left off, then stays world-locked as the phone moves.
+        // Called every AR frame until the sensor reports a usable quaternion (the first reads after
+        // Input.gyro.enabled = true are often 0,0,0,0, which would otherwise corrupt the offset).
+        private void CalibrateGyro()
+        {
+            if (gyroCalibrated || Orientation == null || !Orientation.Tracking) return;
+            if (!Orientation.TryGetAttitude(out var attitude)) return;
+            gyroOffset = Quaternion.Inverse(attitude) * ViewCamera.transform.rotation;
+            gyroCalibrated = true;
         }
         private void ShowARStartedToast() { Beep(880, .12f); UI?.ShowToast("Kamera AR aktif. Dongakkan HP ke atas untuk melihat galaksi."); }
         private void StopAR()
         {
+            arMode = false;
+            gyroCalibrated = false;
             Orientation?.End();
             World.SetPreviewVisible(UI != null && Home);
         }
@@ -234,14 +249,25 @@ namespace AstroSpace
             renderedZoom += (Zoom - renderedZoom) * follow;
             Pitch += (targetPitch - Pitch) * steer;
             yaw += Shortest(targetYaw - yaw) * steer;
-            if (IsAR && Orientation.Tracking)
-                ViewCamera.transform.rotation = Quaternion.Slerp(ViewCamera.transform.rotation, Orientation.Attitude() * gyroOffset, steer);
+            var gyroMode = arMode && Orientation != null && SystemInfo.supportsGyroscope;
+            if (gyroMode)
+            {
+                // While the AR feed is paused/resuming hold the camera instead of handing control
+                // back to the manual 3D orbit, which would rotate the view up to the zenith.
+                if (IsAR && Orientation.Tracking)
+                {
+                    CalibrateGyro();
+                    var hasAttitude = Orientation.TryGetAttitude(out var attitude);
+                    if (gyroCalibrated && hasAttitude)
+                        ViewCamera.transform.rotation = Quaternion.Slerp(ViewCamera.transform.rotation, attitude * gyroOffset, steer);
+                }
+            }
             else if (!Home)
             {
                 if (Selected != null) UpdateFocusCamera(steer, follow);
                 else ViewCamera.transform.SetPositionAndRotation(Vector3.Lerp(ViewCamera.transform.position, Vector3.zero, follow), Quaternion.Euler(-Pitch, yaw, 0));
             }
-            World.SetView(renderedZoom, Selected, ShowsLabels, IsAR);
+            World.SetView(renderedZoom, Selected, ShowsLabels, IsAR || arMode);
             ViewCamera.ResetProjectionMatrix();
             if (ViewCamera.aspect < .92f && Selected?.Group == "solar" && !GyroActive)
             {
