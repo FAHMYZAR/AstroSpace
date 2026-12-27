@@ -140,7 +140,7 @@ namespace AstroSpace
             for (int i=0;i<4;i++)
                 CreateRoomBeacon(room,"Floor Corner "+(i+1),corners[i],new Color(.42f,.87f,1f,.95f));
         }
-        private void AddGlow(Transform parent,Color color,float size){var glow=MakeChild(parent,"Corona");glow.localScale=Vector3.one*size;var mat=MaterialFor("CosmosEffects");mat.SetFloat("_Mode",8);mat.color=color;glow.gameObject.AddComponent<MeshFilter>().sharedMesh=Quad();glow.gameObject.AddComponent<MeshRenderer>().sharedMaterial=mat;}
+        private void AddGlow(Transform parent,Color color,float size){var glow=MakeChild(parent,"Corona");glow.localScale=Vector3.one*size;var mat=MaterialFor("CosmosEffects");mat.SetFloat("_Mode",8);mat.color=color;AddMesh(glow,Quad(),mat,false);}
         private void AddOrbit(Transform parent,float radius,Color color){var points=new Vector3[145];for(int i=0;i<points.Length;i++){float a=i*Mathf.PI*2/144;points[i]=new Vector3(Mathf.Cos(a)*radius,0,Mathf.Sin(a)*radius);}orbits.Add(DrawLines(parent,"Galactic Orbit Guide",points,color,MeshTopology.LineStrip).gameObject);}
         private sealed class GalaxyRandom{private uint state;public GalaxyRandom(int seed)=>state=(uint)seed;public float Next(){unchecked{state=state*1664525u+1013904223u;}return state/4294967296f;}}
         private static float Next(GalaxyRandom r)=>r.Next();
