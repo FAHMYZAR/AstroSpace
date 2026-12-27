@@ -9,4 +9,6 @@ EditorBuildSettings:
     path: Assets/AstroSpace/Scenes/AstroSpace.unity
     guid: e8cb334c71ce4e28ad2ef3943570d211
   m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: b8f99619ee60a2a418072ec5550bd496, type: 2}
     com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 8bb925dd5c6f5fa46881e015b60c6a64, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: f7ee9a0870f950942b8f3bfd46f89810, type: 2}

@@ -25,7 +25,10 @@ namespace AstroSpace
         private GameObject previewAnchor;
         private Transform previewRoot;
         private Mesh lowResolutionSphere, highResolutionSphere;
-        private CelestialBody activeSelection;
+        private Transform skyStars;
+        private readonly List<MeshRenderer> lit = new();
+        public bool SurfaceMode { get; set; }
+        public bool Visible { get; set; } = true;
         private bool initialized;
         private float cloudOffset, moonAngle = 1.9f;
         [SerializeField, HideInInspector] private SceneObjects sceneObjects;
@@ -54,12 +57,13 @@ namespace AstroSpace
 
         public void Initialize()
         {
+            if (initialized) return;
             if (sceneObjects != null && sceneObjects.portal && sceneObjects.content)
             {
                 RestoreSceneObjects();
+                PrepareVisuals();
                 return;
             }
-            if (initialized) return;
             var text = Resources.Load<TextAsset>(ResourceRoot + "Catalog");
             var data = text != null ? JsonUtility.FromJson<Catalog>(text.text) : null;
             if (data?.records == null || data.records.Length != 24)
@@ -78,25 +82,29 @@ namespace AstroSpace
                     Metrics = r.metrics ?? System.Array.Empty<string>(), Radius = r.group == "star" ? r.size * .55f : r.group == "galaxy" ? (r.id == "milkyway" ? 112 : 40 * r.scale) : r.radius, ApproachDistance = r.approachDist };
                 bodyList.Add(body); bodiesById.Add(r.id, body); recordMap.Add(r.id, r);
             }
-            BuildSolar(data.records); BuildDeepSky(data.records); BuildSky(); BuildRoom(); SetView(26, null, true, false);
+            BuildSolar(data.records); BuildDeepSky(data.records); BuildSky(); BuildRoom();
+            PrepareVisuals();
+            SetView(26, null, true, false);
         }
 
         public void SetView(float zoom, CelestialBody selected, bool guides, bool ar)
         {
             if (!initialized) Initialize();
             if (Content == null) return;
-            var next = selected?.Group == "solar" ? selected : null;
-            if (activeSelection != next) { SetDetail(activeSelection, false); SetDetail(next, true); activeSelection = next; }
-            float z = Mathf.Clamp(zoom, 0, 100); bool overview = selected == null;
-            Content.localScale = Vector3.one * (overview ? OverviewScale(z) : 1.45f * Mathf.Pow(.22f / 1.45f, z / 100f));
-            Toggle(solarGroup, selected?.Group == "solar" || overview && z < 40); Toggle(asteroidBelt, overview && z < 40);
-            Toggle(milkyWayGroup, selected?.Id == "milkyway" || overview && z > 38); Toggle(starGroup, selected?.Group == "star" || overview && z >= 39 && z < 69);
-            Toggle(galaxyGroup, selected?.Group == "galaxy" && selected.Id != "milkyway" || overview && z > 66); Toggle(skyDome, !ar);
-            Toggle(roomGroup, !ar && overview); Toggle(portalRing, overview && (!ar || z < 40));
-            foreach (var line in orbits) Toggle(line.transform, guides && overview);
-            var skyStars = transform.Find("Distant Sky Stars");
-            if (skyStars) skyStars.gameObject.SetActive((!ar && overview && z < 69) || selected?.Group == "star");
-            UpdateLighting();
+            float z = Mathf.Clamp(zoom, 0, 100);
+            bool overview = selected == null && Visible;
+            Toggle(Content, overview);
+            Toggle(skyDome, !ar);
+            Toggle(skyStars, !ar && z < 69);
+            Toggle(roomGroup, !ar && overview);
+            Toggle(portalRing, overview && !SurfaceMode && (!ar || z < 40));
+            if (!overview) return;
+            portalRing.SetPositionAndRotation(Portal.position, Portal.rotation);
+            Content.localScale = Vector3.one * OverviewScale(z);
+            Toggle(solarGroup, z < 40); Toggle(asteroidBelt, z < 40);
+            Toggle(milkyWayGroup, z > 38); Toggle(starGroup, z >= 39 && z < 69);
+            Toggle(galaxyGroup, z > 66);
+            foreach (var line in orbits) Toggle(line.transform, guides);
         }
 
         public CelestialBody Pick(Ray ray)
@@ -106,7 +114,16 @@ namespace AstroSpace
             foreach (var body in bodyList)
             {
                 if (!body.Target || !body.Target.gameObject.activeInHierarchy) continue;
-                float radius = body.Radius * Content.lossyScale.x * (body.Group == "galaxy" ? .3f : 1f);
+                float radius = body.Radius * Content.lossyScale.x * (body.Group == "galaxy" ? .48f : 1f);
+                if (body.Id == "saturn" || body.Id == "uranus")
+                {
+                    var plane = new Plane(body.Target.up, body.Target.position);
+                    if (plane.Raycast(ray, out float t) && t < nearest)
+                    {
+                        float r = Vector3.Distance(ray.GetPoint(t), body.Target.position) / radius;
+                        if (r >= 1 && r <= (body.Id == "saturn" ? 2.3f : 2.04f)) { nearest = t; picked = body; }
+                    }
+                }
                 Vector3 offset = body.Target.position - ray.origin; float along = Vector3.Dot(offset, direction);
                 float disc = radius * radius - (offset.sqrMagnitude - along * along); if (disc < 0) continue;
                 float hit = along - Mathf.Sqrt(disc); if (hit < 0) hit = along + Mathf.Sqrt(disc);
@@ -205,29 +222,46 @@ namespace AstroSpace
             if (previewEarth) previewEarth.Rotate(Vector3.up, .024f * dt * Mathf.Rad2Deg);
         }
 
-        private void SetDetail(CelestialBody body, bool high)
+        private void PrepareVisuals()
         {
-            if (body == null || body.Id == "sun" || body.Id == "moon" || !body.Target) return;
-            var filter = body.Target.GetComponent<MeshFilter>(); if (filter) filter.sharedMesh = high ? highResolutionSphere : lowResolutionSphere;
-            var renderer = body.Target.GetComponent<MeshRenderer>();
-            var texture = LoadMap(high || body.Id == "earth" ? body.Id : body.Id + "_small");
-            if (renderer && texture)
+            skyStars = transform.Find("Distant Sky Stars");
+            lit.Clear();
+            foreach (var body in bodyList)
             {
-                var material = renderer.sharedMaterial;
-                if (material && !ownedMaterials.Contains(material))
-                {
-                    var instance = new Material(material) { name = material.name + " Runtime" };
-                    renderer.sharedMaterial = instance;
-                    ownedMaterials.Add(instance);
-                    material = instance;
-                }
-                if (material) material.mainTexture = texture;
+                if (body.Group == "solar" && body.Id != "sun" && body.Target)
+                    lit.Add(body.Target.GetComponent<MeshRenderer>());
             }
+            if (!Application.isPlaying) return;
+            ConfigureSun();
+            ConfigureOrbits();
         }
-        private void LateUpdate() { if (initialized) UpdateLighting(); }
-        private void UpdateLighting() { foreach (var b in bodyList) if (b.Group == "solar" && b.Target && b.Target.gameObject.activeInHierarchy) ApplyLight(b.Target, Portal.position); }
-        private void ApplyLight(Transform target, Vector3 position) { var renderer = target.GetComponent<MeshRenderer>(); if (!renderer) return; propertyBlock.Clear(); propertyBlock.SetVector("_Sun", new Vector4(position.x, position.y, position.z, 1)); propertyBlock.SetFloat("_CloudShift", cloudOffset); renderer.SetPropertyBlock(propertyBlock); }
-        private float OverviewScale(float z) { var camera = Camera.main; float fov = camera ? camera.fieldOfView : 62, aspect = camera ? camera.aspect : (float)Screen.width / Mathf.Max(1, Screen.height); float half = 58 * Mathf.Tan(fov * Mathf.Deg2Rad * .5f) * Mathf.Min(1, aspect) * .94f; for (int i = 1; i < ZoomStops.Length; i++) if (z <= ZoomStops[i]) { float a = i == 1 ? 1.45f : half / SpanStops[i - 1], b = half / SpanStops[i]; return a * Mathf.Pow(b / a, Mathf.InverseLerp(ZoomStops[i - 1], ZoomStops[i], z)); } return half / 275; }
+        private void LateUpdate()
+        {
+            if (!initialized || !solarGroup.gameObject.activeInHierarchy) return;
+            propertyBlock.Clear();
+            propertyBlock.SetVector("_Sun", Portal.position);
+            propertyBlock.SetFloat("_CloudShift", cloudOffset);
+            foreach (var renderer in lit) renderer.SetPropertyBlock(propertyBlock);
+        }
+        private void ApplyLight(Transform target, Vector3 position)
+        {
+            propertyBlock.Clear();
+            propertyBlock.SetVector("_Sun", position);
+            target.GetComponent<MeshRenderer>().SetPropertyBlock(propertyBlock);
+        }
+        private Camera overviewCamera;
+        private float OverviewScale(float z)
+        {
+            if (!overviewCamera) overviewCamera = Camera.main;
+            float half = SurfaceMode ? .30f : 58 * Mathf.Tan((overviewCamera ? overviewCamera.fieldOfView : 62) * Mathf.Deg2Rad * .5f)
+                * Mathf.Min(1, overviewCamera ? overviewCamera.aspect : 1) * .94f;
+            for (int i = 1; i < ZoomStops.Length; i++) if (z <= ZoomStops[i])
+            {
+                float a = i == 1 ? (SurfaceMode ? .024f : 1.45f) : half / SpanStops[i - 1], b = half / SpanStops[i];
+                return a * Mathf.Pow(b / a, Mathf.InverseLerp(ZoomStops[i - 1], ZoomStops[i], z));
+            }
+            return half / 275;
+        }
         private static Transform MakeChild(Transform parent, string name) { var child = new GameObject(name); child.hideFlags = parent.gameObject.hideFlags & HideFlags.DontSave; child.transform.SetParent(parent, false); child.layer = parent.gameObject.layer; return child.transform; }
         private static void Toggle(Transform t, bool state) { if (t && t.gameObject.activeSelf != state) t.gameObject.SetActive(state); }
         private static float Next(System.Random r) => (float)r.NextDouble();

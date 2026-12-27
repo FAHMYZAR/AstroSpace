@@ -29,6 +29,14 @@ namespace AstroSpace
         private int catalogGroup, pointer = -1, lastScale = -1, lastPitch = int.MinValue;
         private float uiScale = 1f, toastUntil, dragDistance;
         private Vector2 lastPointer;
+        private int second = -1;
+        private Vector2 other, lastTapPosition;
+        private float pinchDistance, pinchZoom, lastTap = -1;
+        private bool pinched;
+        private readonly Dictionary<string, VisualElement> controls = new();
+#if UNITY_EDITOR
+        public float TestDensity { get; set; }
+#endif
         private Rect lastSafeArea;
         private Vector2Int lastLayoutSize;
         private IVisualElementScheduledItem homeHide, catalogHide, infoHide;
@@ -68,6 +76,7 @@ namespace AstroSpace
             initializeRetry = null;
             bindingsInstalled = false;
             root = visualTree;
+            controls.Clear();
             icons.Clear(); iconGlyphs.Clear(); buttonCopy.Clear(); projected.Clear(); presented = null;
             home = Q("home"); viewport = Q("viewport"); labels = Q("labels"); info = Q("infoCard");
             catalog = Q("catalog"); menu = Q("menu"); guide = Q("guide"); toast = Q("toast"); preview = Q("preview");
@@ -92,13 +101,33 @@ namespace AstroSpace
             Decorate("homeButton", "orbit", "Astro Space"); Decorate("arButton", "camera", "Kamera AR");
             Decorate("catalogButton", "compass", "Katalog"); Decorate("menuButton", "more-vertical");
             Decorate("zoomIn", "zoom-in"); Decorate("zoomOut", "zoom-out"); Decorate("fullscreen", "maximize"); Decorate("reset", "rotate-ccw");
-            Decorate("collapseInfo", "chevron-down"); Decorate("closeInfo", "x"); Decorate("closeCatalog", "x"); Decorate("approach", "crosshair", "Dekati");
+            Decorate("collapseInfo", "chevron-down"); Decorate("closeInfo", "x"); Decorate("closeCatalog", "x"); Decorate("approach", "crosshair", "Lihat Utuh");
+            Decorate("toggleOrbits", "orbit");
+            Decorate("sky", "camera", "AR Langit");
+            Decorate("surface", "pin", "AR Permukaan");
             Decorate("play", "pause"); Decorate("toggleLabels", "tag"); Decorate("expandSheet", "chevron-down");
             Decorate("sound", soundEnabled ? "volume-2" : "volume-x", "Suara"); Decorate("pin", "pin", "Tempel di sini"); Decorate("zenith", "arrow-up-to-line", "Atas 90°");
             Decorate("guideZenith", "arrow-up"); Decorate("guidePin", "pin");
             ApplyTheme();
 
             Bind("enter3d", () => controller.Enter3D());
+            Bind("homeSurface", controller.EnterSurface);
+            Bind("surface", () => { SetHidden(menu, true); controller.EnterSurface(); });
+            Bind("sky", () => { SetHidden(menu, true); controller.EnterAR(); });
+            Bind("confirm", controller.ConfirmPlacement);
+            Bind("cancel", controller.CancelPlacement);
+            Bind("toggleOrbits", controller.ToggleOrbits);
+            var auto = root.Q<Toggle>("autoDim");
+            var dim = root.Q<Slider>("dim");
+            auto.SetValueWithoutNotify(controller.Exposure.Automatic);
+            dim.SetValueWithoutNotify(controller.Exposure.Manual * 100);
+            dim.SetEnabled(!auto.value);
+            auto.RegisterValueChangedCallback(e =>
+            {
+                controller.Exposure.Configure(e.newValue, dim.value / 100);
+                dim.SetEnabled(!e.newValue);
+            });
+            dim.RegisterValueChangedCallback(e => controller.Exposure.Configure(auto.value, e.newValue / 100));
             Bind("homeAr", () =>
             {
                 if (homeArPending) return;
@@ -147,7 +176,7 @@ namespace AstroSpace
             Bind("expandSheet", () => SetSheet(!expanded));
             Bind("collapseInfo", () => SetInspectorCollapsed(!inspector.ClassListContains("hidden")));
             Bind("closeInfo", () => controller.ResetView()); Bind("return", () => controller.ResetView());
-            Bind("approach", () => { if (controller.Selected != null) controller.Select(controller.Selected, true); });
+            Bind("approach", controller.Fit);
             Bind("scale0", () => controller.SetScale(0)); Bind("scale1", () => controller.SetScale(1)); Bind("scale2", () => controller.SetScale(2));
             Bind("tabSolar", () => SetCatalogGroup(0)); Bind("tabStar", () => SetCatalogGroup(1)); Bind("tabGalaxy", () => SetCatalogGroup(2));
             zoomSlider.RegisterValueChangedCallback(e => controller.SetZoom(e.newValue));
@@ -157,8 +186,13 @@ namespace AstroSpace
             viewport.RegisterCallback<PointerDownEvent>(OnPointerDown);
             viewport.RegisterCallback<PointerMoveEvent>(OnPointerMove);
             viewport.RegisterCallback<PointerUpEvent>(OnPointerUp);
-            viewport.RegisterCallback<PointerCaptureOutEvent>(e => { if (e.pointerId == pointer) pointer = -1; });
-            viewport.RegisterCallback<PointerCancelEvent>(e => { if (e.pointerId == pointer) EndDrag(); });
+            viewport.RegisterCallback<WheelEvent>(e =>
+            {
+                if (e.target == viewport && !catalogOpen && menu.ClassListContains("hidden"))
+                    controller.SetZoom(controller.Zoom + Mathf.Sign(e.delta.y) * 5);
+            });
+            viewport.RegisterCallback<PointerCaptureOutEvent>(e => { if (IsHeld(e.pointerId)) EndDrag(); });
+            viewport.RegisterCallback<PointerCancelEvent>(e => { if (IsHeld(e.pointerId)) EndDrag(); });
             root.RegisterCallback<KeyDownEvent>(e =>
             {
                 if (e.keyCode != KeyCode.Escape || homeShown) return;
@@ -170,7 +204,11 @@ namespace AstroSpace
             if (controller.Home) ShowHome(); else ShowExplorer();
         }
 
-        private VisualElement Q(string name) => root.Q(name);
+        private VisualElement Q(string name)
+        {
+            if (!controls.TryGetValue(name, out var element)) controls[name] = element = root.Q(name);
+            return element;
+        }
         private void Bind(string name, Action action)
         {
             var button = root.Q<Button>(name);
@@ -255,20 +293,44 @@ namespace AstroSpace
 
         private void OnPointerDown(PointerDownEvent evt)
         {
-            if (evt.button != 0 || !evt.isPrimary || pointer >= 0) return;
-            if (evt.target != viewport)
+            if (evt.button != 0) return;
+            if (evt.target != viewport || catalogOpen || !menu.ClassListContains("hidden"))
             {
+                if (pointer >= 0) pinched = true;
                 if (!menu.ClassListContains("hidden") && evt.target is VisualElement target && !menu.Contains(target) && !Q("menuButton").Contains(target)) SetHidden(menu, true);
                 return;
             }
-            SetHidden(menu, true);
+            if (pointer >= 0)
+            {
+                if (second >= 0 || pointer == evt.pointerId) return;
+                second = evt.pointerId;
+                other = evt.position;
+                pinchDistance = Mathf.Max(1, Vector2.Distance(lastPointer, other));
+                pinchZoom = controller.Zoom;
+                pinched = true;
+                lastTap = -1;
+                viewport.CapturePointer(second);
+                controller.Touch(true);
+                return;
+            }
+            if (!evt.isPrimary) return;
+            pinched = false;
+            controller.Touch(true);
             pointer = evt.pointerId; dragDistance = 0f; lastPointer = evt.position;
             viewport.CapturePointer(pointer);
         }
 
         private void OnPointerMove(PointerMoveEvent evt)
         {
-            if (evt.pointerId != pointer) return;
+            if (!IsHeld(evt.pointerId)) return;
+            if (pinched)
+            {
+                if (evt.pointerId == pointer) lastPointer = evt.position;
+                else other = evt.position;
+                if (second >= 0)
+                    controller.SetZoom(pinchZoom - 32 * Mathf.Log(Mathf.Max(1, Vector2.Distance(lastPointer, other)) / pinchDistance, 2));
+                return;
+            }
             Vector2 delta = (Vector2)evt.position - lastPointer;
             lastPointer = evt.position;
             dragDistance += delta.magnitude;
@@ -277,20 +339,33 @@ namespace AstroSpace
 
         private void OnPointerUp(PointerUpEvent evt)
         {
-            if (evt.pointerId != pointer) return;
+            if (!IsHeld(evt.pointerId)) return;
             EndDrag();
-            if (dragDistance < 5f && viewport.layout.width > 0 && viewport.layout.height > 0)
+            if (!pinched && dragDistance < 5f && viewport.layout.width > 0 && viewport.layout.height > 0)
             {
                 Vector2 position = viewport.WorldToLocal((Vector2)evt.position);
-                controller.Pick(new Vector2(position.x / viewport.layout.width * Screen.width, position.y / viewport.layout.height * Screen.height));
+                if (controller.Selected == null)
+                    controller.Pick(new Vector2(position.x / viewport.layout.width * Screen.width, position.y / viewport.layout.height * Screen.height));
+                else if (Time.unscaledTime - lastTap < .32f && Vector2.Distance(lastTapPosition, position) < 32)
+                {
+                    controller.Fit();
+                    lastTap = -1;
+                    return;
+                }
+                lastTapPosition = position;
+                lastTap = Time.unscaledTime;
             }
         }
 
+        bool IsHeld(int id) => id >= 0 && (id == pointer || id == second);
+
         private void EndDrag()
         {
-            int captured = pointer;
-            pointer = -1;
+            int captured = pointer, extra = second;
+            pointer = second = -1;
+            controller.Touch(false);
             if (captured >= 0 && viewport.HasPointerCapture(captured)) viewport.ReleasePointer(captured);
+            if (extra >= 0 && viewport.HasPointerCapture(extra)) viewport.ReleasePointer(extra);
         }
 
         private void LateUpdate()
@@ -314,6 +389,7 @@ namespace AstroSpace
             }
             UpdateHud();
             UpdateSelection();
+            if (presented != null) UpdateFraming();
             UpdateProjectedLabels();
             if (toastUntil > 0 && Time.unscaledTime >= toastUntil) { toast.AddToClassList("off"); toastUntil = 0; }
         }
@@ -327,6 +403,9 @@ namespace AstroSpace
             if (panel.scaleMode != PanelScaleMode.ConstantPixelSize) panel.scaleMode = PanelScaleMode.ConstantPixelSize;
             float dpi = Screen.dpi;
             float next = 1f;
+#if UNITY_EDITOR
+            if (TestDensity > 0) next = TestDensity;
+#endif
             if (Application.isMobilePlatform)
             {
                 next = dpi > 1f ? dpi / 160f : Mathf.Min(Screen.width, Screen.height) / 420f;
@@ -368,15 +447,43 @@ namespace AstroSpace
             soundEnabled = controller.SoundEnabled;
             SetIcon("sound", soundEnabled ? "volume-2" : "volume-x");
             Q("sound").EnableInClassList("is-on", soundEnabled);
-            SetText("modeStatus", ar ? controller.Status : "Visualisasi 3D");
+            SetText("modeStatus", controller.Status);
+            SetHidden(Q("statusDetail"), controller.Selected != null || ar);
             Q("arButton").EnableInClassList("is-on", ar);
             buttonCopy["arButton"].text = ar ? "Mode Simulasi" : "Kamera AR";
-            Q("pitchRow").EnableInClassList("hidden", ar && controller.Orientation && controller.Orientation.Tracking);
+            SetHidden(Q("pitchRow"), controller.GyroActive || controller.Surface);
+            bool placing = controller.Placing, inspecting = controller.Selected != null;
+            SetHidden(sheet, inspecting || placing);
+            SetHidden(Q("placement"), !placing);
+            SetHidden(Q("reticle"), !placing);
+            SetHidden(Q("zoomControls"), placing);
+            SetHidden(Q("fullscreen"), inspecting);
+            SetHidden(Q("reset"), inspecting);
+            SetHidden(Q("autoDim"), !ar);
+            SetHidden(Q("dim"), !ar);
+            Q("catalogButton").SetEnabled(!placing);
+            buttonCopy["pin"].text = controller.Surface ? "Pindah posisi" : "Tempel di sini";
+            buttonCopy["zenith"].text = controller.Surface ? "Reset permukaan" : "Atas 90°";
+            if (placing)
+            {
+                bool ready = controller.CanPlace;
+                Q("confirm").SetEnabled(ready);
+                Q("reticle").EnableInClassList("ready", ready);
+                SetText("placementHint", controller.Surface ?
+                    (ready ? "Permukaan terdeteksi · Konfirmasi posisi" : "Gerakkan HP perlahan ke arah meja atau lantai") :
+                    (ready ? "Arahkan portal, lalu konfirmasi" : "Tahan HP hingga orientasi stabil"));
+            }
             Q("play").EnableInClassList("is-on", controller.Playing);
             Q("toggleLabels").EnableInClassList("is-on", controller.ShowsLabels);
+            Q("toggleOrbits").EnableInClassList("is-on", controller.ShowsOrbits);
             SetIcon("play", controller.Playing ? "pause" : "play");
             SetIcon("fullscreen", Screen.fullScreen ? "minimize" : "maximize");
             SetHidden(guide, controller.LookingAtPortal);
+            if (!controller.LookingAtPortal)
+            {
+                SetHidden(Q("guideZenith"), controller.GyroActive || controller.Surface);
+                Q("direction").style.rotate = new Rotate(new Angle(controller.Direction));
+            }
             if (!Mathf.Approximately(zoomSlider.value, controller.Zoom)) zoomSlider.SetValueWithoutNotify(controller.Zoom);
             int pitch = Mathf.RoundToInt(controller.Pitch);
             if (!pitchSlider.HasPointerCapture(PointerId.mousePointerId) && Mathf.Abs(pitchSlider.value - pitch) > .5f && !pitchSlider.Contains(root.focusController?.focusedElement as VisualElement))
@@ -391,7 +498,7 @@ namespace AstroSpace
             {
                 string angle = (pitch >= 0 ? "+" : "") + pitch + "°";
                 SetText("pitchReadout", angle);
-                SetText("statusDetail", "· " + ScaleNames[scale] + " · " + angle);
+                SetText("statusDetail", "· " + ScaleNames[scale] + (ar ? "" : " · " + angle));
             }
             lastScale = scale; lastPitch = pitch;
         }
@@ -437,15 +544,26 @@ namespace AstroSpace
 
         private void UpdateProjectedLabels()
         {
+            bool hidden = presented != null || controller.Placing || !controller.ShowsLabels || catalogOpen;
+            SetHidden(labels, hidden);
+            if (hidden) return;
             var camera = controller.ViewCamera;
             var bodies = controller.World?.Bodies;
             if (!camera || bodies == null || labels.layout.width <= 0 || labels.layout.height <= 0) return;
             placedLabels.Clear();
-            if (presented != null) PlaceLabel(presented, camera, true);
-            foreach (var body in bodies) if (body != null && body != presented) PlaceLabel(body, camera, false);
+            for (int i = 0; i < bodies.Count; i++)
+            {
+                var body = bodies[i];
+                if (!body.Target.gameObject.activeInHierarchy) continue;
+                var p = camera.WorldToViewportPoint(body.Target.position);
+                if (p.z < camera.nearClipPlane) continue;
+                var center = new Vector2(p.x * labels.layout.width, (1 - p.y) * labels.layout.height);
+                placedLabels.Add(new Rect(center - Vector2.one * 6, Vector2.one * 12));
+            }
+            for (int i = 0; i < bodies.Count; i++) PlaceLabel(bodies[i], camera);
         }
 
-        private void PlaceLabel(CelestialBody body, Camera camera, bool selected)
+        private void PlaceLabel(CelestialBody body, Camera camera)
         {
             if (!projected.TryGetValue(body.Id, out var button))
             {
@@ -454,25 +572,28 @@ namespace AstroSpace
                 button.Add(Dot(body.Color)); button.Add(Text(body.Name, "label-name"));
                 projected.Add(body.Id, button); labels.Add(button);
             }
-            bool visible = !catalogOpen && controller.ShowsLabels && body.Target && body.Target.gameObject.activeInHierarchy && (presented == null || selected);
+            bool visible = body.Target && body.Target.gameObject.activeInHierarchy;
             if (visible)
             {
                 var point = camera.WorldToViewportPoint(body.Target.position);
                 float x = point.x * labels.layout.width, y = (1 - point.y) * labels.layout.height;
+                float radius = body.Radius * controller.World.Content.lossyScale.x;
+                float offset = Mathf.Abs(camera.projectionMatrix.m11) * labels.layout.height * .5f * radius / Mathf.Max(.01f, point.z);
+                float shift = 21 + Mathf.Min(offset, body.Group == "galaxy" ? 45 : 90);
                 float w = float.IsNaN(button.resolvedStyle.width) || button.resolvedStyle.width < 1 ? body.Name.Length * 7 + 24 : button.resolvedStyle.width;
-                var box = new Rect(x - w * .5f - 3, y - 14, w + 6, 28);
-                visible = point.z > 0 && box.xMin > 4 && box.xMax < labels.layout.width - 4 && box.yMin > 64 && box.yMax < sheet.layout.y;
-                if (visible && !selected)
+                visible = false;
+                for (int side = -1; side <= 1 && !visible; side += 2)
                 {
+                    var box = new Rect(x - w * .5f - 3, y + side * shift - 14, w + 6, 28);
+                    if (point.z <= camera.nearClipPlane || box.xMin < 4 || box.xMax > labels.layout.width - 4 ||
+                        box.yMin < Q("topbar").worldBound.yMax || box.yMax > sheet.layout.y || box.Overlaps(Q("zoomControls").worldBound)) continue;
+                    visible = true;
                     foreach (var occupied in placedLabels) if (occupied.Overlaps(box)) { visible = false; break; }
-                }
-                if (visible)
-                {
-                    button.style.left = x; button.style.top = y;
+                    if (!visible) continue;
+                    button.style.left = x; button.style.top = box.center.y;
                     placedLabels.Add(box);
                 }
             }
-            button.EnableInClassList("selected", selected);
             SetHidden(button, !visible);
         }
 
@@ -585,20 +706,37 @@ namespace AstroSpace
             sheet.style.width = Mathf.Min(640, Mathf.Max(200, width - left - right));
             Q("topbar").style.paddingLeft = left; Q("topbar").style.paddingRight = right;
             Q("zoomControls").style.right = right;
-            info.style.left = left; info.style.width = Mathf.Min(340, Mathf.Max(200, width - left - right));
-            float cardBottom = bottom + (expanded ? (compact ? 266 : 216) : (compact ? 148 : 132));
-            info.style.bottom = cardBottom;
-            inspector.style.maxHeight = Mathf.Max(54, height - cardBottom - top - 132);
+            info.style.left = left;
+            info.style.width = compact ? width - left - right : Mathf.Min(340, width * .38f);
+            info.style.bottom = bottom + 12;
+            inspector.style.maxHeight = Mathf.Max(56, compact ? height * .31f : height - bottom - top - 238);
+            Q("placement").style.bottom = bottom + 12;
             catalog.style.width = Mathf.Min(320, Mathf.Max(200, width - left - right));
             catalog.style.right = right; catalog.style.top = top + 64;
             catalog.style.bottom = bottom + (compact ? 148 : 96);
             menu.style.top = top + 73; menu.style.right = right;
+            menu.style.maxHeight = height - top - bottom - 85;
             guide.style.top = top + 68; toast.style.top = top + 72;
+        }
+
+        private void UpdateFraming()
+        {
+            var safe = Screen.safeArea;
+            var card = info.worldBound;
+            float left = safe.xMin, bottom = safe.yMin;
+            if (card.width > 0 && card.height > 0)
+            {
+                if (compact) bottom = Mathf.Max(bottom, Screen.height - card.yMin * uiScale);
+                else left = Mathf.Max(left, card.xMax * uiScale);
+            }
+            float right = Mathf.Min(safe.xMax, Q("zoomControls").worldBound.xMin * uiScale);
+            float top = Mathf.Min(safe.yMax, Screen.height - Q("topbar").worldBound.yMax * uiScale);
+            if (right > left && top > bottom) controller.InspectionArea = Rect.MinMaxRect(left, bottom, right, top);
         }
 
         private void SetText(string name, string text)
         {
-            var label = root.Q<Label>(name);
+            var label = Q(name) as Label;
             if (label != null && label.text != text) label.text = text;
         }
 

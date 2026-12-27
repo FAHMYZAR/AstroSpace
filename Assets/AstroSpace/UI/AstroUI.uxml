@@ -3,6 +3,14 @@
   <ui:VisualElement name="root" class="root">
     <ui:VisualElement name="viewport" class="viewport hidden">
       <ui:VisualElement name="labels" class="labels" picking-mode="Ignore" />
+      <ui:VisualElement name="reticle" class="reticle hidden" picking-mode="Ignore" />
+      <ui:VisualElement name="placement" class="placement panel hidden">
+        <ui:Label name="placementHint" class="guide-copy" />
+        <ui:VisualElement class="card-actions">
+          <ui:Button name="confirm" text="Tempatkan" class="primary" />
+          <ui:Button name="cancel" text="Batal" class="secondary" />
+        </ui:VisualElement>
+      </ui:VisualElement>
       <ui:VisualElement name="zoomControls" class="zoom-controls">
         <ui:Button name="zoomIn" tooltip="Perbesar" class="icon-button" />
         <ui:Button name="zoomOut" tooltip="Perkecil" class="icon-button" />
@@ -22,11 +30,11 @@
         <ui:ScrollView name="inspectorBody" class="inspector-body" horizontal-scroller-visibility="Hidden">
           <ui:Label name="description" class="description" />
           <ui:VisualElement name="metrics" class="metrics" />
-          <ui:VisualElement class="card-actions">
-            <ui:Button name="approach" tooltip="Dekati" class="primary" />
-            <ui:Button name="return" text="Kembali" class="secondary" />
-          </ui:VisualElement>
         </ui:ScrollView>
+        <ui:VisualElement class="card-actions">
+          <ui:Button name="approach" tooltip="Lihat utuh" class="primary" />
+          <ui:Button name="return" text="Kembali" class="secondary" />
+        </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement name="bottomSheet" class="bottom-sheet panel">
         <ui:VisualElement class="grabber" />
@@ -39,6 +47,7 @@
           <ui:VisualElement class="sheet-quick">
             <ui:Button name="play" tooltip="Jeda atau putar orbit" class="icon-button" />
             <ui:Button name="toggleLabels" tooltip="Tampilkan atau sembunyikan label" class="icon-button" />
+            <ui:Button name="toggleOrbits" tooltip="Tampilkan atau sembunyikan orbit" class="icon-button" />
             <ui:Button name="expandSheet" tooltip="Tampilkan atau sembunyikan kontrol lanjutan" class="icon-button" />
           </ui:VisualElement>
         </ui:VisualElement>
@@ -50,19 +59,19 @@
           </ui:VisualElement>
           <ui:VisualElement name="pitchRow" class="slider-row">
             <ui:Label text="Sudut pandang" class="slider-label" />
-            <ui:Slider name="pitchSlider" low-value="-20" high-value="90" value="84" />
+            <ui:Slider name="pitchSlider" low-value="-90" high-value="90" value="84" />
             <ui:Label name="pitchReadout" text="+84°" class="slider-value" />
           </ui:VisualElement>
         </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement name="guide" class="guide panel hidden">
-        <ui:VisualElement class="guide-icon"><ui:VisualElement class="glyph arrow-up" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:VisualElement class="guide-icon"><ui:VisualElement name="direction" class="glyph arrow-up" picking-mode="Ignore" /></ui:VisualElement>
         <ui:VisualElement class="guide-text">
-          <ui:Label text="Galaksi tertempel di langit-langit" class="guide-title" />
-          <ui:Label text="Dongakkan kamera ke atas untuk melihatnya, atau tempel di bidang ini." class="guide-copy" />
+          <ui:Label text="Portal di luar layar" class="guide-title" />
+          <ui:Label text="Ikuti arah panah atau pindahkan portal." class="guide-copy" />
         </ui:VisualElement>
         <ui:VisualElement class="guide-actions">
-          <ui:Button name="guideZenith" class="icon-button primary" tooltip="Arahkan ke atas" />
+          <ui:Button name="guideZenith" class="icon-button primary" tooltip="Arahkan ke portal" />
           <ui:Button name="guidePin" class="icon-button" tooltip="Tempel di sini" />
         </ui:VisualElement>
       </ui:VisualElement>
@@ -92,12 +101,16 @@
         <ui:Button name="catalogButton" tooltip="Buka katalog objek" class="tool-button" />
         <ui:Button name="menuButton" tooltip="Menu lainnya" class="icon-button" />
       </ui:VisualElement>
-      <ui:VisualElement name="menu" class="menu panel hidden">
+      <ui:ScrollView name="menu" class="menu panel hidden" horizontal-scroller-visibility="Hidden">
+        <ui:Button name="sky" class="menu-item" />
+        <ui:Button name="surface" class="menu-item" />
+        <ui:Toggle name="autoDim" text="Redup otomatis" class="exposure" />
+        <ui:Slider name="dim" low-value="0" high-value="65" class="exposure" />
         <ui:Button name="sound" class="menu-item" />
         <ui:Button name="pin" class="menu-item" />
         <ui:Button name="zenith" class="menu-item" />
         <ui:Button name="explorerTheme" class="menu-item" />
-      </ui:VisualElement>
+      </ui:ScrollView>
       <ui:VisualElement name="toast" class="toast panel off" picking-mode="Ignore">
         <ui:Label name="toastText" picking-mode="Ignore" />
       </ui:VisualElement>
@@ -126,15 +139,22 @@
             <ui:Button name="homeAr" class="mode-button mode-secondary">
               <ui:VisualElement class="glyph camera" picking-mode="Ignore" />
               <ui:VisualElement class="mode-copy" picking-mode="Ignore">
-                <ui:Label text="Mode AR" class="mode-title" picking-mode="Ignore" />
-                <ui:Label text="Eksplorasi melalui kamera HP" class="mode-sub" picking-mode="Ignore" />
+                <ui:Label text="AR Langit" class="mode-title" picking-mode="Ignore" />
+                <ui:Label text="Arahkan kamera ke langit" class="mode-sub" picking-mode="Ignore" />
+              </ui:VisualElement>
+            </ui:Button>
+            <ui:Button name="homeSurface" class="mode-button mode-secondary surface-mode">
+              <ui:VisualElement class="glyph pin" picking-mode="Ignore" />
+              <ui:VisualElement class="mode-copy" picking-mode="Ignore">
+                <ui:Label text="AR Permukaan" class="mode-title" picking-mode="Ignore" />
+                <ui:Label text="Meja atau lantai · ARCore" class="mode-sub" picking-mode="Ignore" />
               </ui:VisualElement>
             </ui:Button>
           </ui:VisualElement>
           <ui:Label name="homeStatus" class="status hidden" />
         </ui:VisualElement>
         <ui:VisualElement class="home-footer">
-          <ui:Label text="Astro Space · v1.1.2" class="footer-version" />
+          <ui:Label text="Astro Space · v1.1.3" class="footer-version" />
           <ui:Button name="creditsToggle" text="Kredit visual" class="credits-heading" />
           <ui:VisualElement name="creditsBody" class="hidden">
             <ui:Label text="Peta planet, Bulan, cincin Saturnus, dan latar langit diadaptasi dari Solar System Scope, © Solar System Scope, melalui CC BY 4.0. Peta Bumi memadukan data geografis dan citra NASA Blue Marble. Resolusi, warna, dan kanal tekstur disesuaikan untuk layar." class="credits-copy" />

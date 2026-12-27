@@ -8,6 +8,7 @@ Shader "AstroSpace/CosmosSurface"
         _Style("Surface style", Float) = 0
         _Sun("Light position", Vector) = (0,0,0,1)
         _CloudShift("Cloud drift", Float) = 0
+        _Lunar("Crater relief", Float) = 0
     }
     SubShader
     {
@@ -22,7 +23,7 @@ Shader "AstroSpace/CosmosSurface"
             TEXTURE2D(_Layers); SAMPLER(sampler_Layers);
             CBUFFER_START(UnityPerMaterial)
             float4 _Color, _Sun;
-            float _Style, _CloudShift;
+            float _Style, _CloudShift, _Lunar;
             CBUFFER_END
             struct A { float4 vertex:POSITION; float3 normal:NORMAL; float2 uv:TEXCOORD0; };
             struct V { float4 clip:SV_POSITION; float2 uv:TEXCOORD0; float3 normal:TEXCOORD1; float3 world:TEXCOORD2; };
@@ -44,12 +45,17 @@ Shader "AstroSpace/CosmosSurface"
                 {
                     float f=base.r;
                     float limb=.60+.40*pow(mu,.58);
-                    float3 photosphere=lerp(_Color.rgb*.43,lerp(_Color.rgb,1.,.64),smoothstep(.26,.92,f));
+                    float3 photosphere=lerp(_Color.rgb*.43,lerp(_Color.rgb,1.,.32),smoothstep(.26,.92,f));
                     return half4(photosphere*limb*(.78+.28*f),1);
                 }
                 float3 lightDir=normalize(_Sun.xyz-i.world);
                 float daylight=dot(n,lightDir);
-                float diffuse=pow(max(0.,daylight),.62);
+                if (_Lunar>.5)
+                {
+                    float offset=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv+float2(.001,.001)).r;
+                    daylight+=clamp((base.r-offset)*.68,-.14,.14);
+                }
+                float diffuse=pow(max(0.,daylight),.62)*smoothstep(-.05,.1,daylight);
                 float3 rgb=base*(.10+.94*diffuse);
                 if (_Style>.5)
                 {
