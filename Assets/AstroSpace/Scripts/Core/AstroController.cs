@@ -119,6 +119,9 @@ namespace AstroSpace
             if (!Surface)
             {
                 UI?.ShowToast("ARCore tidak tersedia. Mencoba AR Langit…");
+                // Let ARCore release the camera before WebCamTexture opens it.
+                yield return null;
+                yield return null;
                 EnterAR();
                 yield break;
             }
@@ -127,6 +130,15 @@ namespace AstroSpace
             World.SurfaceMode = true;
             SetZoom(26);
             renderedZoom = Zoom;
+        }
+        System.Collections.IEnumerator FallbackToSky()
+        {
+            startup = null; // StopAR must not stop this coroutine
+            StopAR();
+            yield return null;
+            yield return null;
+            startup = null;
+            EnterAR();
         }
         public void ToggleAR()
         {
@@ -359,7 +371,7 @@ namespace AstroSpace
                 if (surface.Failed)
                 {
                     UI?.ShowToast("Kamera ARCore terputus. Mencoba AR Langit…");
-                    EnterAR();
+                    startup = StartCoroutine(FallbackToSky());
                     return;
                 }
                 World.Visible = surface.Located || surface.Ready;

@@ -36,7 +36,9 @@ namespace AstroSpace
         public bool Placed => placed;
         public bool Denied { get; private set; }
         public bool Ready => Tracking && candidate && candidate.trackingState == TrackingState.Tracking;
-        public bool Failed => !paused && (Time.unscaledTime - lastFrame > 12 || ARSession.state == ARSessionState.Unsupported);
+        // One grace window covers startup, resume and a genuinely dead session: ARSession can
+        // report Unsupported transiently while its subsystem restarts after being re-enabled.
+        public bool Failed => !paused && Time.unscaledTime - lastFrame > 12;
 
         public IEnumerator Begin()
         {
