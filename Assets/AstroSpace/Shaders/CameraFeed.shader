@@ -1,6 +1,6 @@
 Shader "AstroSpace/CameraFeed"
 {
-    Properties { _MainTex ("Feed", 2D) = "black" {} }
+    Properties { _MainTex ("Feed", 2D) = "black" {} _Dim("Dim",Float)=0 }
     SubShader
     {
         Tags { "Queue" = "Background" "RenderType" = "Opaque" }
@@ -15,7 +15,8 @@ Shader "AstroSpace/CameraFeed"
             struct v2f { float2 uv : TEXCOORD0; float4 vertex : SV_POSITION; };
             sampler2D _MainTex;
             v2f vert(appdata v) { v2f o; o.vertex = UnityObjectToClipPos(v.vertex); o.uv = v.uv; return o; }
-            fixed4 frag(v2f i) : SV_Target { return tex2D(_MainTex, i.uv); }
+            half _Dim;
+            fixed4 frag(v2f i) : SV_Target { return fixed4(tex2D(_MainTex, i.uv).rgb*(1-_Dim),1); }
             ENDCG
         }
     }

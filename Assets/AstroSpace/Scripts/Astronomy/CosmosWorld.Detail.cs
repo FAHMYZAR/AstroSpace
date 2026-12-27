@@ -5,6 +5,7 @@ namespace AstroSpace
     public sealed partial class CosmosWorld
     {
         Mesh detailSphere;
+        readonly System.Collections.Generic.Dictionary<Mesh, float> fieldRadii = new();
 
         void ConfigureSun()
         {
@@ -64,11 +65,13 @@ namespace AstroSpace
             {
                 var field = copy.Find("Star Field").GetComponent<MeshFilter>().sharedMesh;
                 // Include the sparse outer stars, even for the irregular LMC.
-                if (field.isReadable)
+                if (fieldRadii.TryGetValue(field, out var cached)) radius = cached;
+                else if (field.isReadable)
                 {
                     var vertices = field.vertices;
                     for (int i = 0; i < vertices.Length; i += 4)
                         radius = Mathf.Max(radius, vertices[i].magnitude);
+                    fieldRadii.Add(field, radius);
                 }
                 return copy;
             }
