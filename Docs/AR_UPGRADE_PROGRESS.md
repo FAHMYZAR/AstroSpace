@@ -8,8 +8,8 @@ Branch `feature/enhanced-ar`, baseline `ec789d5`. Commit lokal saja. Jangan sent
 - [x] Inspection, gesture, framing, UI dan pemulihan overview.
 - [x] Orbit, Matahari, atmosfer, bintang dan galaksi; jalur baked dan generated.
 - [x] Luminance, gyro, preview, arah, kontrol, fallback.
-- [ ] Test Play Mode, screenshot, profiler, cek ADB dan batas pengujian.
-- [ ] Android 1.2.0 (4), APK/AAB, signing, dokumentasi dan commit lokal.
+- [x] Test Play Mode (50 pemeriksaan, 0 gagal), screenshot before/after, profiler Editor, ADB terhubung (RMX3301). Batas: penempatan anchor AR Permukaan dan rotasi landscape fisik belum terverifikasi karena HP diam mengarah ke dinding vertikal; lihat `Docs/EnhancedAR/REPORT.md`.
+- [x] Android 1.2.0 (4), APK dan AAB signed ARM64, verifikasi signing, dokumentasi dan commit lokal (tanpa push).
 
 ## Keputusan dan berkas
 

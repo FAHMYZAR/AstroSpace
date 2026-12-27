@@ -1,75 +1,36 @@
 # Astro Space
 
-Penjelajah luar angkasa interaktif berbahasa Indonesia, dibangun ulang sebagai aplikasi Unity native dari referensi HTML Astro-Space v1.1.1. Pilih Matahari, planet, Bulan, bintang, dan galaksi; baca ringkasannya; pindah antar scale tata surya, bintang, dan galaksi.
+Jelajahi 10 objek Tata Surya, 6 bintang, dan 8 galaksi dalam bahasa Indonesia. Astro Space adalah aplikasi Android native berbasis Unity, URP, dan UI Toolkit. Versi **1.2.0 — Enhanced AR Experience** menambahkan penempatan di permukaan serta tampilan inspeksi untuk semua objek.
 
-## Tampilan aplikasi
-
-| Beranda | Mode 3D | Katalog |
+| Beranda | Tata Surya | Inspeksi Bumi |
 |---|---|---|
-| ![Layar beranda Astro Space: pratinjau Bumi dan Bulan, judul “Jelajahi alam semesta,” tombol 3D/AR](Docs/README/landing.png) | ![Mode Visualisasi 3D: Bumi diperbesar dengan label, kartu info, dan kontrol bawah](Docs/README/explorer.png) | ![Katalog objek dengan tab tata surya, bintang, dan galaksi](Docs/README/catalog.png) |
+| ![Pilihan mode](Docs/EnhancedAR/home.jpg) | ![Orbit dan nama objek](Docs/EnhancedAR/overview.jpg) | ![Bumi dan kartu informasi](Docs/EnhancedAR/portrait.jpg) |
 
-Screenshot di atas diambil dari Play Mode Editor pada ukuran 452×687. Preview di landing screen menampilkan Bumi–Bulan sebagai pemanasan visual; eksplorasi penuh dimulai dari tombol **Visualisasi 3D**.
+Tampilan dari Unity Play Mode. [Riwayat perubahan](CHANGELOG.md) · [Rilis publik](https://github.com/FAHMYZAR/AstroSpace/releases/latest)
 
-> Referensi HTML asli hanya acuan baca-saja. Perbandingan langsung tersedia di [`Docs/Parity/`](Docs/Parity/).
+## Pilih cara menjelajah
 
-## Fitur
+- **Visualisasi 3D** bekerja tanpa kamera. Seret untuk melihat sekeliling. Pilih Tata Surya, Bima Sakti, atau Galaksi Lain untuk mengubah skala.
+- **AR Langit** memadukan kamera dan orientasi HP. Ikuti panah menuju portal, atau buka menu **⋮ → Tempel di sini**, arahkan lingkaran, lalu pilih **Tempatkan**. **Atas 90°** mengembalikan portal ke zenit. Mode ini mengikuti rotasi (3DoF); saat berjalan, posisi HP tidak diukur.
+- **AR Permukaan** membutuhkan perangkat yang mendukung ARCore dan Google Play Services for AR. Arahkan kamera ke meja atau lantai bercorak dengan pencahayaan cukup, lalu gerakkan HP perlahan. Saat lingkaran berubah warna, konfirmasi dengan **Tempatkan**. Seluruh sistem mengikuti satu anchor selama sesi. Gunakan **Pindah posisi** untuk memindahkan sistem atau **Reset permukaan** untuk memindai ulang dengan skala awal.
 
-- **Landing screen** dengan preview Bumi–Bulan, CTA masuk 3D/AR, theme toggle, dan atribusi.
-- **Visualisasi 3D**: drag untuk look around, pinch/scroll untuk zoom, tap objek untuk select.
-- **Katalog 24 objek**: 10 solar system, 6 stars, 8 galaxies — semuanya bisa di-select dan di-approach dari daftar.
-- **Info card** per objek: nama, kategori, deskripsi, dan metrics ringkas.
-- **Tiga scale**: Tata Surya, Bima Sakti, Galaksi Lain, plus zoom preset.
-- **Mode AR**: camera passthrough + gyro 3DoF; portal anchor berada di world space, bukan menempel di layar.
-- Theme terang/gelap, procedural HUD audio, status indicator, toast, dan kontrol **portal anchor** (**Tempel di sini** untuk pin anchor ke arah aim, **Atas 90°** untuk reset anchor ke zenith).
+Jika tracking terputus, arahkan kembali kamera ke area yang sudah dipindai. Bila ARCore tidak tersedia, aplikasi mencoba AR Langit. Jika kamera tidak bisa digunakan, eksplorasi berlanjut dalam Visualisasi 3D. Pilihan **Redup otomatis** di menu AR menyesuaikan latar kamera. Matikan untuk mengatur tingkat redup dengan slider.
 
-## Menjalankan
+## Periksa objek
 
-### Download release APK
+Ketuk objek, label, atau entri **Katalog**. Seret untuk memutar sampai melewati kutub. Cubit untuk memperbesar atau memperkecil. Ketuk dua kali atau pilih **Lihat Utuh** untuk mengembalikan pembingkaian. Bentangkan kartu untuk membaca deskripsi dan data. **Kembali** memulihkan tampilan sebelumnya.
 
-Signed release APK **Astro Space v1.1.2** (package `com.astro.space`, versionCode 3, arm64-v8a, minSdk 26, targetSdk 36) tersedia di [GitHub Releases](https://github.com/FAHMYZAR/AstroSpace/releases/latest) (`AstroSpace-v1.1.2-release.apk`, ±32,9 MB). Di Android 8.0+, install APK lalu grant camera permission saat pertama kali membuka **Mode AR**. Keystore dan password-nya sengaja tidak di-commit.
+![Inspeksi Matahari](Docs/EnhancedAR/after.png)
 
-### Dari Unity
+Tombol di panel bawah mengatur animasi, nama objek, dan orbit secara terpisah. Tema serta suara tersedia di menu **⋮**. Ukuran, jarak, periode, dan efek cahaya disederhanakan untuk pembelajaran.
 
-Butuh Unity **6000.6.11f1** (versi ini dikunci untuk proyek ini).
+## Proyek Unity
 
-1. Buka folder ini sebagai proyek Unity.
-2. Buka scene `Assets/AstroSpace/Scenes/AstroSpace.unity`.
-3. Tekan Play: mulai dari landing screen, lalu pilih **Visualisasi 3D**.
+1. Buka proyek dengan **Unity 6000.6.11f1** dan modul Android. Paket dikunci di `Packages/`, termasuk URP 17.6.0, AR Foundation dan ARCore 6.6.2.
+2. Buka `Assets/AstroSpace/Scenes/AstroSpace.unity` dan tekan Play. Pilih Visualisasi 3D untuk menjelajah di Editor.
+3. Target Android: `com.astro.space`, ARM64, minimum Android 8.0 (API 26), OpenGL ES 3. ARCore bersifat opsional.
 
-Untuk Android release build, siapkan keystore sendiri lalu isi `Player Settings → Publishing Settings` (contoh: custom keystore `Keystore/icbearspace-release.jks`, alias `icbearspace` — file keystore tidak ikut di-commit).
-
-## Struktur
-
-- `Assets/AstroSpace/` — runtime code, UI Toolkit, shader, scene, dan aset.
-- `Packages/` — manifest dan lockfile paket Unity.
-- `ProjectSettings/` — konfigurasi proyek.
-- `Tools/` — skrip impor/audit sumber referensi dan generator adaptive icon (`make_app_icon.py`).
-- `Docs/` — arsitektur, audit, bukti uji, dan gambar perbandingan.
-- `Docs/Parity/` — screenshot HTML vs Unity dan data pengukuran.
-- `Docs/README/` — gambar yang dipakai README ini.
-- `Docs/Android/` — screenshot uji di perangkat Android nyata.
-
-## Status dan batasan
-
-Full parity belum diklaim. Bukti Play Mode Editor mencakup layout landing, 24/24 objek bisa di-select dari katalog, zoom preset, label, pause/resume animasi, theme, audio, dan kontrol portal.
-
-**Device test (debug APK, realme RMX3301 · Android 15):** landing screen tampil saat cold launch. Pada fresh install, sekali tap **Mode AR** lalu grant camera permission langsung menyalakan AR + gyro tanpa perlu masuk **Visualisasi 3D** dulu; setelah kembali dari background, AR reconnect. Preview camera passthrough tegak di portrait, landscape left, dan landscape right (`android-12`/`android-13`). Menolak permission menampilkan pesan berbahasa Indonesia dan tombol **Mode AR** tetap bisa di-retry. Sensor rotation/gyro hanya aktif selama AR dan di-release saat kembali ke Visualisasi 3D. Sample attitude yang tidak valid (mis. quaternion `(0,0,0,0)` sesaat setelah gyro dinyalakan) di-reject oleh `TryGetAttitude`, jadi kamera tidak pernah mengambil rotasi bogus; sejak v1.1.2 kamera AR memakai device attitude langsung tanpa calibration offset, sehingga world frame sama dengan physical room. UI menghitung density scale saat runtime (`dpi/160`; di HP ini 2,63 → logical area 411×919) lalu memakai layout ringkas: teks dan tombol terbaca, top bar icon-only, bottom tab penuh, info card dan sheet tidak overlap.
-
-| Beranda di HP | Katalog di HP |
-|---|---|
-| ![Beranda Astro Space di HP: pratinjau Bumi–Bulan, judul, tombol Visualisasi 3D dan Mode AR](Docs/Android/android-02-landing.png) | ![Katalog di HP dengan tab Tata Surya, Bintang, Galaksi dan daftar objek](Docs/Android/android-06-catalog.png) |
-
-![Mode AR di HP: kamera belakang menampilkan meja dan keyboard, dengan tata surya dan label sebagai overlay](Docs/Android/android-03-ar-passthrough.png)
-
-**Release v1.1.1 (signed APK):** package name diganti dari `com.fahmyzzar.astrospace` ke `com.astro.space` (versionName 1.1.1, versionCode 2). Adaptive launcher icon dibuat dari orbit mark yang sama dengan logo di top bar aplikasi: background gradient biru brand, foreground orbit mark putih; keenam density slot (81–432 px) terisi dan generator-nya ada di `Tools/make_app_icon.py` (preview: `Docs/Android/android-release-launcher-icon-preview.png`). APK di-sign dengan release keystore (alias `icbearspace`) dan lolos `apksigner verify`; `aapt` mengonfirmasi package `com.astro.space`, versionName `1.1.1`, versionCode `2`, label `Astro Space`, adaptive icon, dan tanpa flag `DEBUGGABLE`.
-
-Uji APK v1.1.1 di perangkat nyata (**realme RMX3301 · Android 15**, 22 Des 2026): `adb install -r` berhasil; cold launch menampilkan landing screen dengan footer v1.1.1 (`android-17`); icon baru tampil di app drawer dan cocok dengan logo top bar (`android-20`); tap **Mode AR** memunculkan system permission dialog (`android-18`), dan setelah **While using the app** camera passthrough serta AR overlay langsung aktif (`android-19`). Uji 3D/katalog/rotasi gyro pada APK itu tidak diulang setelah perangkat terputus; bukti fungsi tersebut berasal dari debug build commit `9cda4d6` (runtime code sama, hanya package/icon/signing yang berubah).
-
-**Release v1.1.2 (AR anchor placement sesuai referensi):** setelah membaca ulang `D:\ProjectUnity\Refrence\Astro-Space-v1.1.1.html`, perilaku anchor disamakan dengan referensi: (1) posisi kamera selalu digerakkan ke room origin atau mendekati objek yang di-select — di Visualisasi 3D **dan** di AR; (2) kamera AR memakai device attitude langsung tanpa calibration offset, sehingga world frame sama dengan physical room: "ceiling" adalah atas sungguhan dan anchor yang di-pin tetap di posisi fisik yang sama walau AR keluar-masuk; (3) **Tempel di sini** menaruh portal 58 unit dari room origin searah aim dengan portal plane tegak lurus, tanpa menulis ulang look direction; (4) **Atas 90°** me-reset anchor ke zenith tanpa mengubah yaw; (5) tombol panah pada guide card kini hanya mengubah view (pitch 78°), dan guide card muncul di 3D juga saat portal tidak sedang dilihat.
-
-Bukti v1.1.2: kompilasi bersih dan Play Mode Editor tanpa error; **Tempel di sini** menghasilkan `portal = fwd × 58` dengan error 0,00000 dan plane normal `dot = 1,0000`; setelah pin saat kamera sedang di dekat Bumi, kamera kembali ke `(0,0,0)` tanpa mengubah look direction; select Bumi menghasilkan `lookDot = 1,0000`; `ApproachPosition()` untuk Matahari dan Sirius cocok dengan rumus referensi (error 0,00000); `ResetView` mengembalikan zoom 54 dan selection kosong. Di perangkat nyata, pengguna menguji build sebelumnya (runtime code identik, hanya version label dan versionCode yang berbeda) dan melaporkan anchor sudah tepat; automated test APK v1.1.2 terhalang layar HP yang terkunci. `apksigner verify` → `Verifies` (v2), `aapt`: package `com.astro.space`, versionName `1.1.2`, versionCode `3`, adaptive icon, tanpa `DEBUGGABLE`.
-
-Belum diverifikasi: full visual parity, AAB build untuk Play Store, perangkat lain, tablet dan density layar lain, serta automated device test untuk APK v1.1.2 (terhalang layar terkunci). AR di sini adalah device orientation + camera passthrough (3DoF), bukan SLAM, jadi translasi HP tidak dikompensasi. Detail bukti ada di [`Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md`](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md).
+Kode, UI, shader, dan aset berada di `Assets/AstroSpace/`. `Tools/` memuat alat impor dan pembuatan ikon. [Catatan implementasi](Docs/AR_UPGRADE_PROGRESS.md) dan [hasil pengujian](Docs/EnhancedAR/REPORT.md) menjelaskan cakupan bukti dan keterbatasan. Dokumentasi migrasi dari referensi HTML v1.1.1 ada di [Docs/Parity](Docs/Parity/) dan [catatan versi awal](Docs/SCENE_BAKE_AND_TEST_EVIDENCE.md).
 
 ## Atribusi
 
