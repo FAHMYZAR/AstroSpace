@@ -244,5 +244,166 @@ namespace AstroSpace
                 Application.runInBackground = background;
             }
         }
+
+        // Captures the documented UI states at phone size for README.md (Play Mode only).
+        [MenuItem("Astro Space/Capture README UI (Play Mode)")]
+        public static void CaptureReadme()
+        {
+            if (!Application.isPlaying) throw new System.InvalidOperationException("Masuk Play Mode terlebih dahulu.");
+            c = Object.FindAnyObjectByType<AstroController>();
+            game = EditorWindow.GetWindow(typeof(Editor).Assembly.GetType("UnityEditor.GameView"));
+            size = game.GetType().GetProperty("selectedSizeIndex", Flags);
+            c.StartCoroutine(Capture());
+        }
+
+        static IEnumerator SetRes(int w, int h, float density)
+        {
+            c.UI.TestDensity = density;
+            game.GetType().GetMethod("SetCustomResolution", Flags).Invoke(game,
+                new object[] { new Vector2(w, h), "Astro README " + w + "x" + h });
+            yield return new WaitForSecondsRealtime(.65f);
+        }
+
+        static IEnumerator ShotUI(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            var src = ScreenCapture.CaptureScreenshotAsTexture();
+            var rt = RenderTexture.GetTemporary(810, 1440, 0);
+            Graphics.Blit(src, rt);
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var dst = new Texture2D(810, 1440, TextureFormat.RGB24, false);
+            dst.ReadPixels(new Rect(0, 0, 810, 1440), 0, 0);
+            dst.Apply();
+            RenderTexture.active = prev;
+            Directory.CreateDirectory("Docs/EnhancedAR/UI");
+            File.WriteAllBytes("Docs/EnhancedAR/UI/" + name + ".jpg", dst.EncodeToJPG(88));
+            Object.Destroy(src); Object.Destroy(dst);
+            RenderTexture.ReleaseTemporary(rt);
+        }
+
+        static MethodInfo UI(string name) => typeof(AstroUI).GetMethod(name, Flags);
+        static void CallUI(string name, params object[] args) => UI(name)?.Invoke(c.UI, args);
+        static object FieldUI(string name) => typeof(AstroUI).GetField(name, Flags)?.GetValue(c.UI);
+        static void SetFieldUI(string name, object value) => typeof(AstroUI).GetField(name, Flags)?.SetValue(c.UI, value);
+
+        static IEnumerator Capture()
+        {
+            var original = size.GetValue(game);
+            bool background = Application.runInBackground;
+            bool auto = c.Exposure.Automatic;
+            float manual = c.Exposure.Manual;
+            bool wasDark = FieldUI("dark") is true;
+            Application.runInBackground = true;
+            var root = c.UI.Document.rootVisualElement;
+            Texture2D feed = null;
+            try
+            {
+                yield return SetRes(1080, 1920, 2.63f);
+                c.GoHome();
+                yield return new WaitForSecondsRealtime(.9f);
+                yield return ShotUI("01-home");
+                SetFieldUI("creditsOpen", true);
+                var setHidden = typeof(AstroUI).GetMethod("SetHidden", BindingFlags.NonPublic | BindingFlags.Static);
+                setHidden?.Invoke(null, new object[] { root.Q("creditsBody"), false });
+                var homeScroll = root.Q<ScrollView>("home");
+                if (homeScroll != null) homeScroll.scrollOffset = new Vector2(0, 850);
+                yield return new WaitForSecondsRealtime(.4f);
+                yield return ShotUI("02-home-kredit");
+                if (homeScroll != null) homeScroll.scrollOffset = Vector2.zero;
+                SetFieldUI("creditsOpen", false);
+                setHidden?.Invoke(null, new object[] { root.Q("creditsBody"), true });
+
+                c.Enter3D();
+                c.SetScale(0);
+                yield return new WaitForSecondsRealtime(1.1f);
+                yield return ShotUI("03-overview-surya");
+                CallUI("SetSheet", true);
+                yield return new WaitForSecondsRealtime(.5f);
+                yield return ShotUI("04-sheet-terbuka");
+                CallUI("SetSheet", false);
+                c.SetScale(1);
+                yield return new WaitForSecondsRealtime(1f);
+                yield return ShotUI("05-skala-bimasakti");
+                c.SetScale(2);
+                yield return new WaitForSecondsRealtime(1f);
+                yield return ShotUI("06-skala-galaksi");
+                c.SetScale(0);
+                yield return new WaitForSecondsRealtime(.6f);
+
+                CallUI("SetCatalog", true);
+                CallUI("SetCatalogGroup", 0);
+                yield return new WaitForSecondsRealtime(.5f);
+                yield return ShotUI("07-katalog-surya");
+                CallUI("SetCatalogGroup", 1);
+                yield return new WaitForSecondsRealtime(.4f);
+                yield return ShotUI("08-katalog-bintang");
+                CallUI("SetCatalogGroup", 2);
+                yield return new WaitForSecondsRealtime(.4f);
+                yield return ShotUI("09-katalog-galaksi");
+                CallUI("SetCatalog", false);
+
+                c.Select(c.World.Bodies[3]); // Bumi
+                yield return new WaitForSecondsRealtime(.7f);
+                CallUI("SetInspectorCollapsed", false);
+                yield return new WaitForSecondsRealtime(.4f);
+                yield return ShotUI("10-info-bumi");
+                CallUI("SetInspectorCollapsed", true);
+                yield return new WaitForSecondsRealtime(.4f);
+                yield return ShotUI("11-info-ciut");
+                c.ResetView();
+                c.Select(c.World.Bodies[7]); // Saturnus
+                yield return new WaitForSecondsRealtime(.7f);
+                yield return ShotUI("12-inspeksi-saturnus");
+                c.ResetView();
+                c.Select(c.World.Bodies[16]); // Bima Sakti
+                yield return new WaitForSecondsRealtime(.7f);
+                yield return ShotUI("13-inspeksi-bimasakti");
+                c.ResetView();
+
+                if (wasDark)
+                {
+                    CallUI("ToggleTheme");
+                    yield return new WaitForSecondsRealtime(.6f);
+                    yield return ShotUI("14-terang");
+                    CallUI("ToggleTheme");
+                    yield return new WaitForSecondsRealtime(.3f);
+                }
+
+                var feedPath = "Docs/Android/android-03-ar-passthrough.png";
+                if (File.Exists(feedPath))
+                {
+                    feed = new Texture2D(2, 2);
+                    feed.LoadImage(File.ReadAllBytes(feedPath));
+                    c.Orientation.TestFeed = feed;
+                }
+                c.EnterAR();
+                yield return new WaitForSecondsRealtime(1.2f);
+                c.SetPitch(0f);
+                yield return new WaitForSecondsRealtime(3.6f); // let the start toast expire so the guide is visible
+                yield return ShotUI("15-ar-guide");
+                CallUI("SetCatalog", false);
+                setHidden?.Invoke(null, new object[] { root.Q("menu"), false });
+                yield return new WaitForSecondsRealtime(.5f);
+                yield return ShotUI("16-menu-ar");
+                setHidden?.Invoke(null, new object[] { root.Q("menu"), true });
+                c.PinPortal();
+                yield return new WaitForSecondsRealtime(.6f);
+                yield return ShotUI("17-penempatan");
+                c.ConfirmPlacement();
+                yield return new WaitForSecondsRealtime(.6f);
+                yield return ShotUI("18-ar-terpasang");
+            }
+            finally
+            {
+                c.Enter3D();
+                c.Orientation.TestFeed = null;
+                if (feed) Object.Destroy(feed);
+                c.Exposure.Configure(auto, manual);
+                c.UI.TestDensity = 0;
+                size.SetValue(game, original);
+                Application.runInBackground = background;
+            }
+        }
     }
 }

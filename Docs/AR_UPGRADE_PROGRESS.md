@@ -1,4 +1,4 @@
-# Astro Space 1.2.0 — Enhanced AR Experience
+# Astro Space 1.1.3 — Enhanced AR Experience
 
 Branch `feature/enhanced-ar`, baseline `ec789d5`. Commit lokal saja. Jangan sentuh `_Recovery`.
 
@@ -9,7 +9,7 @@ Branch `feature/enhanced-ar`, baseline `ec789d5`. Commit lokal saja. Jangan sent
 - [x] Orbit, Matahari, atmosfer, bintang dan galaksi; jalur baked dan generated.
 - [x] Luminance, gyro, preview, arah, kontrol, fallback.
 - [x] Test Play Mode (50 pemeriksaan, 0 gagal), screenshot before/after, profiler Editor, ADB terhubung (RMX3301). Batas: penempatan anchor AR Permukaan dan rotasi landscape fisik belum terverifikasi karena HP diam mengarah ke dinding vertikal; lihat `Docs/EnhancedAR/REPORT.md`.
-- [x] Android 1.2.0 (4), APK dan AAB signed ARM64, verifikasi signing, dokumentasi dan commit lokal (tanpa push).
+- [x] Android 1.1.3 (5), APK dan AAB signed ARM64, verifikasi signing, dokumentasi lengkap dengan screenshot UI/UX dan Editor. Rilis v1.1.3 diterbitkan ke GitHub atas permintaan pengguna (1.2.0/code 4 tidak pernah dirilis publik).
 
 ## Keputusan dan berkas
 

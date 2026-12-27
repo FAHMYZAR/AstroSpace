@@ -1,6 +1,6 @@
 # Riwayat perubahan
 
-## 1.2.0 — Enhanced AR Experience
+## 1.1.3 — Enhanced AR Experience
 
 - **AR Langit** menampilkan pratinjau sebelum portal ditempatkan. Panah membantu menemukan portal yang keluar dari layar.
 - **AR Permukaan** memakai ARCore untuk menempatkan satu sistem di meja atau lantai. Posisi dapat diatur ulang melalui menu.

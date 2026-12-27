@@ -1,4 +1,4 @@
-# Pengujian Astro Space 1.2.0
+# Pengujian Astro Space 1.1.3
 
 ## Lingkungan dan cara mengulang
 
@@ -6,7 +6,7 @@ Unity 6000.6.11f1, URP 17.6.0, target Android ARM64, AR Foundation dan ARCore XR
 
 ## Editor
 
-| v1.1.2 | v1.2.0 |
+| v1.1.2 | v1.1.3 |
 |---|---|
 | ![Inspeksi awal](before.png) | ![Kamera inspeksi](after.png) |
 
@@ -34,9 +34,9 @@ Texture konstan melewati pengukuran dan shader feed. Simulasi juga mencakup peny
 
 ## Perangkat nyata (realme RMX3301, Android 15, 1080×2412)
 
-APK 1.2.0 (versionCode 4) dipasang sebagai pembaruan dari 1.1.2 (`adb install -r`, sertifikat sama dengan v1.1.2, izin kamera tetap granted). Bukti berikut dari sesi ADB interaktif; screenshot lokal ada di `Logs/Phone120` (tidak di-commit).
+APK 1.1.3 (versionCode 5) adalah build final yang sama kodenya dengan build 1.2.0 (versionCode 4) yang dipasang sebagai pembaruan dari 1.1.2 (`adb install -r`, sertifikat sama dengan v1.1.2, izin kamera tetap granted). Bukti berikut dari sesi ADB interaktif; screenshot perangkat terpilih disalin ke `Docs/EnhancedAR/UI/device-*.jpg`, sisanya di `Logs/Phone120` (tidak di-commit).
 
-- Beranda menampilkan tiga pilihan mode dan footer v1.2.0. Menu **⋮** memuat AR Langit, AR Permukaan, redup otomatis (checkbox + slider), suara, Tempel di sini, Atas 90°, dan tema.
+- Beranda menampilkan tiga pilihan mode dan footer v1.1.3 (tangkapan perangkat dari build 1.2.0 yang kodenya sama). Menu **⋮** memuat AR Langit, AR Permukaan, redup otomatis (checkbox + slider), suara, Tempel di sini, Atas 90°, dan tema.
 - AR Langit: kamera belakang terhubung (Camera ID 0, PID aplikasi), passthrough tampil, gyro terdaftar di `sensorservice` (Rotation Vector + gyroscope), orbit ribbon dan label terlihat. Home → kembali membuka aplikasi: feed tersambung ulang dan mode tetap AR Langit.
 - Inspeksi Bumi dari AR Langit membuka kamera overlay: Bumi terpusat di area bebas dengan kartu **Lihat Utuh/Kembali**, latar kamera tetap di belakang.
 - AR Permukaan: sesi ARCore mulai (log `ARCore-ContextUtils`, pose VIO pertama diterima), reticle dan panel penempatan tampil. HP diam mengarah ke dinding vertikal melalui cerminan layar (scrcpy), sehingga tidak ada bidang horizontal di hadapan kamera: **deteksi bidang, konfirmasi anchor, dan kepatuhan posisi belum terverifikasi secara fisik**. Pengujian di Editor untuk jalur ini hanya sebatas fallback saat ARCore tidak tersedia.
@@ -46,8 +46,8 @@ APK 1.2.0 (versionCode 4) dipasang sebagai pembaruan dari 1.1.2 (`adb install -r
 
 ## Build Android
 
-- `AstroSpace-v1.2.0-release.apk`: 36.872.530 byte, SHA-256 `1b8841ca10697adad5809e06a0585d7dfc1a01aee955d603574e707befe26c05`, `apksigner verify` v2, sertifikat sama dengan v1.1.2, hanya `arm64-v8a`, minSdk 26, targetSdk 36, tanpa flag debuggable, metadata `com.google.ar.core = optional`.
-- `AstroSpace-v1.2.0-release.aab`: 36.748.283 byte, SHA-256 `7daada1b8e555382aca29b04ffcd7e619c2b30d8ce4eac9ee2d2604a96446408`, dibangun ulang dari kode yang sama setelah perbaikan resume. `jarsigner -verify` lolos dan sertifikat keytool cocok dengan APK v1.1.2; hanya berisi `arm64-v8a`.
+- `AstroSpace-v1.1.3-release.apk`: 36.873.594 byte, SHA-256 `45e9a050eca3de0ad82701af4f785383951b4b6708da53bb4b30fa49ff946cda`, `apksigner verify` v2, sertifikat sama dengan v1.1.2, hanya `arm64-v8a`, minSdk 26, targetSdk 36, tanpa flag debuggable, metadata `com.google.ar.core = optional`.
+- `AstroSpace-v1.1.3-release.aab`: 36.749.315 byte, SHA-256 `264cfe921be240d23eb25a95e3dd7d76e1bb44d483ddc27fba14316ee7a93ad0`. `jarsigner -verify` lolos dan sertifikat keytool cocok dengan APK v1.1.2; hanya berisi `arm64-v8a`.
 
 ## Keterbatasan rancangan
 
